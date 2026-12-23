@@ -25,15 +25,16 @@ poetry run pytest
 
 - `GET /health`: Health check endpoint
 - `GET /api/books`: Get a list of books
-- `GET /api/books/{book_id}`: Get details for a specific book
-- `GET /api/books/{book_id}/chapters`: List the chapters of a book
-- `POST /api/summarize`: Summarize a book up to and including a chapter (`{"book_id": 84, "chapter": 3}`)
+- `GET /api/books/{book_id}`: Get a book and its chapters
+- `POST /api/books/{book_id}/locate`: Find a reader's place from `{"phrase": "..."}`, `{"percent": 25}` or `{"chapter": 3}`
+- `POST /api/books/{book_id}/welcome-back`: Remind a reader of the story up to `{"chapter": 3, "offset": 6101}`. Streams one JSON object per line: `place`, `scene`, `progress`, `chapter`, `story` or `error`
 
 ## How Summaries Work
 
 1. `chapter_service.py` splits the book into chapters using the EPUB's table of contents, or headings in the plain text if there is no usable EPUB.
-2. `summary_service.py` summarizes each chapter in passages that fit the model's context, then combines the chapter summaries into a recap.
-3. Parsed books and all model answers are cached in `data/cache.db`. Changing the model or a prompt makes new answers; delete the file to clear everything.
+2. `bookmark_service.py` finds the reader's place. Nothing after it is ever sent to the model.
+3. `summary_service.py` describes the last scene, summarizes each chapter in passages that fit the model's context, then tells the story so far from those summaries.
+4. Parsed books and all model answers are cached in `data/cache.db`. Changing the model or a prompt makes new answers; delete the file to clear everything.
 
 ## Settings
 
@@ -43,3 +44,4 @@ Set these in `.env`:
 - `LLM_NUM_CTX` (default 4096): context size in tokens. Raise it for models that support more, which means fewer and larger passages.
 - `LLM_TIMEOUT_SECONDS` (default 300): limit for a single model call
 - `CACHE_DB_PATH`: where the cache is stored
+- `FRONTEND_ORIGIN` (default `http://localhost:3000`): where the frontend is served from

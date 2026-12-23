@@ -1,12 +1,13 @@
 # Book Summarization Web Application
 
-A web application that allows users to select books from open sources, choose a chapter, and get an AI-generated summary of the book up to that chapter.
+A web application that allows users to select books from open sources, show where their bookmark is, and get an AI-generated reminder of the story up to that point, without spoilers.
 
 ## Features
 
 - Browse and search for books from Project Gutenberg
-- View book details including author, language, and subjects
-- Generate AI-powered summaries up to a chosen chapter, with chapter detection and caching
+- Find your place by typing a few words from the page, or by chapter or percentage
+- See the last lines you read, the last scene and who was in it, and the story so far (short, full or by chapter)
+- Keep bookmarks in the browser to continue reading later
 - Modern, responsive UI built with React
 
 ## Project Structure
@@ -79,8 +80,8 @@ personal_app/book_summarizer/
 1. Open your browser and navigate to http://localhost:3000
 2. Browse the available books or search for a specific book
 3. Select a book to view its details
-4. Choose the last chapter you want included
-5. Click "Generate Summary" to get an AI-powered summary
+4. Type a few words from the page you stopped at, or pick a chapter or percentage
+5. Confirm your place to get your recap. The first one for a book takes a while; finished chapters are saved
 
 ## Testing
 
