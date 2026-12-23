@@ -21,7 +21,7 @@ A web application for readers who return to a book after weeks or months and hav
 - **Backend**: Python, FastAPI, Poetry, Pytest
 - **AI**: Ollama with `qwen3:4b-instruct` (see [Choosing a Model](backend/README.md#choosing-a-model))
 - **Storage**: SQLite for parsed books and model answers; bookmarks are kept in the browser
-- **Book source**: Project Gutenberg, searched through the Gutendex API
+- **Book source**: Project Gutenberg, searched in a local copy of its catalogue
 
 ## How It Works
 
@@ -51,6 +51,7 @@ The API and the individual services are described in [backend/README.md](backend
 - Chapters summarized in the background when a book is opened, up to a few past the bookmark
 - Character cards: who someone is, what part they have played so far, and where they were first and last mentioned
 - Chapter notes: each chapter summary lists the main characters it mentions
+- Search in a local copy of the Project Gutenberg catalogue, instead of the Gutendex service, which often did not respond
 - Comparison of four local models, and the switch to `qwen3:4b-instruct`
 
 ### Phase 1: More accurate recaps
@@ -87,5 +88,5 @@ Later phases build on these results, so mistakes here would spread.
 - **Accuracy**: small local models mix up names, places and relationships. The name check does not catch wrong claims about who did what, and a setting can be quoted from the text and still be wrong.
 - **Speed**: the first recap of a book takes minutes when it is asked for before the background summaries are ready.
 - **Memory**: the model must fit on a 6 GB GPU, and Ollama's prompt cache can take 8 GB of system RAM unless it is [turned off](backend/README.md#reducing-memory-use).
-- **Book search**: Gutendex can be slow or time out. Results are saved for a day, but a new search can still fail. A local catalogue is on the [to-do list](TODO.md).
+- **Book search**: words must be spelled as in the catalogue ("Dostoyevsky"). Only the 100 most downloaded books are ranked by popularity.
 - **Spoilers**: notes and search must be limited to the bookmark now that chapters are processed ahead of the bookmark.

@@ -30,12 +30,18 @@ Run it before and after changing a prompt or the model. Results vary between run
 ## API Endpoints
 
 - `GET /health`: Health check endpoint
-- `GET /api/books`: Get a list of books
+- `GET /api/books`: Get a page of 32 books, for example `?search=austen&page=2`
 - `GET /api/books/{book_id}`: Get a book and its chapters
 - `POST /api/books/{book_id}/locate`: Find a reader's place from `{"phrase": "..."}`, `{"percent": 25}` or `{"chapter": 3}`
 - `POST /api/books/{book_id}/prepare`: Start summarizing chapters in the background, for a reader with a bookmark in `{"chapter": 3}` or without one (`{}`)
 - `GET /api/books/{book_id}/prepare`: How far that is, as `{"state": "working", "done": 7, "total": 23}`. The state is `working`, `paused`, `battery`, `ready` or `idle`
 - `POST /api/books/{book_id}/welcome-back`: Remind a reader of the story up to `{"chapter": 3, "offset": 6101}`. Streams one JSON object per line: `place`, `scene`, `progress`, `chapter`, `paragraphs` (of the full story, as they are written), `story`, `character` (one card each), and at the end `done` or `error`
+
+## Book Catalogue
+
+`catalogue_service.py` searches a local copy of Project Gutenberg's own catalogue, so searching takes milliseconds and works offline. It is downloaded from gutenberg.org at the first search (5.6 MB, about 3 seconds), saved in `data/catalogue-1.db`, and updated in the background when it is a week old. If an update fails, the old copy stays in use.
+
+A search finds books with all the words in the title, or in the names of the authors, translators and editors. The most downloaded books of the last 30 days come first. Books themselves are downloaded from gutenberg.org when they are opened for the first time.
 
 ## How Summaries Work
 
@@ -130,4 +136,5 @@ Set these in `.env`:
 - `LLM_TIMEOUT_SECONDS` (default 300): limit for a single model call
 - `BACKGROUND_SUMMARIES` (default `true`): set to `false` to only summarize when a recap is opened
 - `CACHE_DB_PATH`: where the cache is stored
+- `CATALOGUE_DB_PATH`: where the catalogue is stored (a version number is added to the name)
 - `FRONTEND_ORIGIN` (default `http://localhost:3000`): where the frontend is served from

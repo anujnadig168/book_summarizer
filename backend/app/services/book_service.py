@@ -1,12 +1,12 @@
-import time
 from typing import Dict, List, Optional
 from zipfile import BadZipFile
 from xml.etree.ElementTree import ParseError
 
 import httpx
 
-from app.core.config import GUTENBERG_API_URL
+from app.core.config import GUTENBERG_URL
 from app.services.cache import Cache
+from app.services.catalogue_service import Catalogue
 from app.services.chapter_service import (
     PARSER_VERSION,
     Chapter,
@@ -15,55 +15,31 @@ from app.services.chapter_service import (
 )
 
 
-CATALOGUE_SECONDS = 24 * 60 * 60
-
-
 class BookNotSupported(Exception):
     """The book has no text that can be summarized."""
+
+
+class BookNotFound(Exception):
+    """The catalogue has no such book."""
 
 
 class BookService:
     """Service for retrieving books from Project Gutenberg"""
 
     @staticmethod
-    def get_books(cache: Cache, search_query: Optional[str] = None, page: int = 1) -> Dict:
-        """Fetch a page of books from Project Gutenberg, optionally filtered by a search term
-
-        The catalogue can take 20 seconds or more to search, so results are kept for a day.
-        """
-        search = (search_query or "").strip().lower()
-        key = f"catalogue:{page}:{search}"
-        known = cache.get(key)
-        if known and time.time() - known["at"] < CATALOGUE_SECONDS:
-            return known["books"]
-
-        params = {"page": page, **({"search": search} if search else {})}
-        try:
-            response = httpx.get(GUTENBERG_API_URL, params=params, timeout=45.0, follow_redirects=True)
-            response.raise_for_status()
-        except httpx.HTTPError:
-            if known:
-                return known["books"]  # old results beat none
-            raise
-        books = response.json()
-        cache.set(key, {"at": time.time(), "books": books})
-        return books
-
-    @staticmethod
-    def get_book_with_chapters(book_id: int, cache: Cache) -> Dict:
+    def get_book_with_chapters(book_id: int, cache: Cache, catalogue: Catalogue) -> Dict:
         """Get {id, title, author, chapters: [{title, text}]}, downloading the book only once"""
         key = f"book:{PARSER_VERSION}:{book_id}"
         book = cache.get(key)
         if book is None:
-            # Gutendex redirects unless the URL ends with a slash
-            details = httpx.get(f"{GUTENBERG_API_URL}{book_id}/", timeout=30.0, follow_redirects=True)
-            details.raise_for_status()
-            data = details.json()
-            authors = [author["name"] for author in data.get("authors", [])]
-            chapters = BookService._download_chapters(data.get("formats", {}))
+            details = catalogue.get(book_id)
+            if details is None:
+                raise BookNotFound(f"There is no book {book_id}")
+            authors = [author["name"] for author in details["authors"]]
+            chapters = BookService._download_chapters(book_id)
             book = {
                 "id": book_id,
-                "title": data.get("title") or "Unknown",
+                "title": details["title"],
                 "author": ", ".join(authors) or "Unknown",
                 "chapters": [{"title": chapter.title, "text": chapter.text} for chapter in chapters],
             }
@@ -71,22 +47,15 @@ class BookService:
         return book
 
     @staticmethod
-    def _download_chapters(formats: Dict[str, str]) -> List[Chapter]:
-        def url_for(media_type: str) -> Optional[str]:
-            return next(
-                (url for name, url in formats.items() if name.startswith(media_type) and not url.endswith(".zip")),
-                None,
-            )
-
+    def _download_chapters(book_id: int) -> List[Chapter]:
         chapters: List[Chapter] = []
         # The EPUB comes with a table of contents, which beats guessing from plain text.
-        if epub_url := url_for("application/epub+zip"):
+        if epub := BookService._download(f"{GUTENBERG_URL}/ebooks/{book_id}.epub3.images"):
             try:
-                chapters = chapters_from_epub(BookService._download(epub_url))
+                chapters = chapters_from_epub(epub)
             except (BadZipFile, KeyError, ParseError, AttributeError):
                 pass  # malformed EPUB
-        if not chapters and (text_url := url_for("text/plain")):
-            data = BookService._download(text_url)
+        if not chapters and (data := BookService._download(f"{GUTENBERG_URL}/ebooks/{book_id}.txt.utf-8")):
             try:
                 text = data.decode("utf-8-sig")
             except UnicodeDecodeError:
@@ -97,7 +66,10 @@ class BookService:
         return chapters
 
     @staticmethod
-    def _download(url: str) -> bytes:
+    def _download(url: str) -> Optional[bytes]:
+        """The file, or None if the book does not come in this format"""
         response = httpx.get(url, timeout=60.0, follow_redirects=True)
+        if response.status_code == 404:
+            return None
         response.raise_for_status()
         return response.content

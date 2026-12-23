@@ -13,7 +13,7 @@ API_PREFIX = "/api"
 FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:3000")
 
 # Book source settings
-GUTENBERG_API_URL = "https://gutendex.com/books/"
+GUTENBERG_URL = "https://www.gutenberg.org"
 
 # LLM settings
 # Ollama settings (local deployment)
@@ -26,6 +26,9 @@ LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "300"))
 
 # Summarize chapters of an opened book ahead of its recap, when nothing else needs the model
 BACKGROUND_SUMMARIES = os.getenv("BACKGROUND_SUMMARIES", "true").lower() not in ("false", "off", "no", "0")
+
+# Searchable copy of the catalogue. It can be deleted, and is downloaded again when needed.
+CATALOGUE_DB_PATH = os.getenv("CATALOGUE_DB_PATH", os.path.join(ROOT_DIR, "data", "catalogue.db"))
 
 # Parsed books and generated summaries
 CACHE_DB_PATH = os.getenv("CACHE_DB_PATH", os.path.join(ROOT_DIR, "data", "cache.db"))

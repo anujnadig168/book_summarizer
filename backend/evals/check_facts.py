@@ -17,6 +17,7 @@ from typing import List
 
 from app.services.book_service import BookService
 from app.services.cache import Cache
+from app.services.catalogue_service import Catalogue
 from app.services.llm_service import LLMService
 from app.services.name_service import NameChecker
 from app.services.summary_service import SummaryService
@@ -51,7 +52,7 @@ def main() -> None:
         with tempfile.TemporaryDirectory() as folder:
             llm = LLMService(Cache(os.path.join(folder, "cache.db")))
             for book_id, chapters in facts.items():
-                book = BookService.get_book_with_chapters(int(book_id), Cache())
+                book = BookService.get_book_with_chapters(int(book_id), Cache(), Catalogue())
                 for number, fact in chapters.items():
                     if args.chapters and f"{book_id}:{number}" not in args.chapters:
                         continue

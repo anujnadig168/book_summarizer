@@ -9,8 +9,9 @@ from pydantic import BaseModel, Field
 
 from app.services import bookmark_service
 from app.services.background_service import background
-from app.services.book_service import BookNotSupported, BookService
+from app.services.book_service import BookNotFound, BookNotSupported, BookService
 from app.services.cache import Cache
+from app.services.catalogue_service import Catalogue, CatalogueUnavailable
 from app.services.llm_service import LLMService
 from app.services.summary_service import SummaryService
 
@@ -84,16 +85,24 @@ def get_cache() -> Cache:
     return Cache()
 
 
-def load_book(book_id: int, cache: Cache) -> dict:
+NO_CATALOGUE = "The library catalogue could not be downloaded. Check the internet connection and try again."
+
+
+def get_catalogue() -> Catalogue:
+    return Catalogue()
+
+
+def load_book(book_id: int, cache: Cache = Depends(get_cache), catalogue: Catalogue = Depends(get_catalogue)) -> dict:
     try:
-        return BookService.get_book_with_chapters(book_id, cache)
+        return BookService.get_book_with_chapters(book_id, cache, catalogue)
     except BookNotSupported as e:
         raise HTTPException(status_code=422, detail=str(e))
-    except httpx.HTTPStatusError as e:
-        if e.response.status_code == 404:
-            raise HTTPException(status_code=404, detail="Book not found")
-        raise HTTPException(status_code=502, detail=f"Error downloading book: {e}")
-    except httpx.RequestError as e:
+    except BookNotFound:
+        raise HTTPException(status_code=404, detail="Book not found")
+    except CatalogueUnavailable as e:
+        logger.warning("%s", e)
+        raise HTTPException(status_code=502, detail=NO_CATALOGUE)
+    except httpx.HTTPError as e:
         raise HTTPException(status_code=502, detail=f"Error downloading book: {e!r}")
 
 
@@ -101,19 +110,18 @@ def load_book(book_id: int, cache: Cache) -> dict:
 # worker thread and don't hold up other requests.
 
 @router.get("/books")
-def get_books(search: Optional[str] = None, page: int = Query(1, ge=1), cache: Cache = Depends(get_cache)):
+def get_books(search: str = "", page: int = Query(1, ge=1), catalogue: Catalogue = Depends(get_catalogue)):
     """Get a list of books from Project Gutenberg"""
     try:
-        return BookService.get_books(cache, search, page)
-    except httpx.HTTPError as e:
-        logger.warning("Catalogue request failed: %r", e)
-        raise HTTPException(status_code=502, detail="The library catalogue is not responding. Please try again in a minute.")
+        return catalogue.search(search, page)
+    except CatalogueUnavailable as e:
+        logger.warning("%s", e)
+        raise HTTPException(status_code=502, detail=NO_CATALOGUE)
 
 
 @router.get("/books/{book_id}", response_model=BookInfo)
-def get_book(book_id: int, cache: Cache = Depends(get_cache)):
+def get_book(book: dict = Depends(load_book)):
     """Get a book and its chapters"""
-    book = load_book(book_id, cache)
     chapters = [
         {"number": number, "title": chapter["title"], "percent": bookmark_service.describe(book, number)["percent"]}
         for number, chapter in enumerate(book["chapters"], 1)
@@ -122,11 +130,10 @@ def get_book(book_id: int, cache: Cache = Depends(get_cache)):
 
 
 @router.post("/books/{book_id}/locate", response_model=List[Place])
-def locate(book_id: int, request: LocateRequest, cache: Cache = Depends(get_cache)):
+def locate(request: LocateRequest, book: dict = Depends(load_book)):
     """Find the reader's place. A phrase can match several places, or none."""
     if len(request.model_fields_set) != 1:
         raise HTTPException(status_code=422, detail="Give either a phrase, a percentage or a chapter")
-    book = load_book(book_id, cache)
     try:
         if request.phrase is not None:
             return bookmark_service.find_phrase(book, request.phrase)
@@ -138,9 +145,9 @@ def locate(book_id: int, request: LocateRequest, cache: Cache = Depends(get_cach
 
 
 @router.post("/books/{book_id}/prepare", status_code=202)
-def prepare(book_id: int, request: PrepareRequest, cache: Cache = Depends(get_cache)) -> None:
+def prepare(request: PrepareRequest, book: dict = Depends(load_book), cache: Cache = Depends(get_cache)) -> None:
     """Start summarizing chapters in the background, because the reader has opened the book"""
-    background.prepare(load_book(book_id, cache), request.chapter, cache)
+    background.prepare(book, request.chapter, cache)
 
 
 @router.get("/books/{book_id}/prepare", response_model=PrepareStatus)
@@ -150,13 +157,14 @@ def prepare_status(book_id: int):
 
 
 @router.post("/books/{book_id}/welcome-back")
-def welcome_back(book_id: int, request: WelcomeBackRequest, cache: Cache = Depends(get_cache)):
+def welcome_back(
+    book_id: int, request: WelcomeBackRequest, book: dict = Depends(load_book), cache: Cache = Depends(get_cache)
+):
     """Remind the reader of the story up to their place.
 
     Streams one JSON object per line as each part is ready: place, scene, progress, chapter,
     paragraphs, story, character, done or error.
     """
-    book = load_book(book_id, cache)
     try:
         bookmark_service.describe(book, request.chapter, request.offset)
     except bookmark_service.BadPlace as e:
