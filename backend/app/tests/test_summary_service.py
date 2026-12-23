@@ -13,7 +13,7 @@ from app.services.cache import Cache
 from app.services.chapter_service import PARSER_VERSION
 from app.services.llm_service import LLMService
 from app.services.name_service import NameChecker
-from app.services.summary_service import SummaryService
+from app.services.summary_service import SummaryService, _story_parts
 
 
 def make_book(chapters, size=30):
@@ -48,7 +48,7 @@ def ollama():
         elif "people" in properties:
             people = [{"name": "Anna", "note": "reads"}, {"name": "Mrs. Spoiler", "note": "is not in the text"}]
             answer = dumps({"happening": "Reading", "people": people})
-        elif "Retell the story" in json["prompt"]:
+        elif "Retell" in json["prompt"]:
             answer = "One\n\nTwo\n"
         else:
             answer = f"summary {mock.call_count} " + "words " * 200
@@ -66,7 +66,7 @@ def prompts(ollama):
 def test_parts_arrive_quickest_first(cache, ollama):
     events = welcome_back(cache, make_book(5), 2)
     assert [e["type"] for e in events] == [
-        "place", "scene", "progress", "chapter", "progress", "chapter", "progress", "story",
+        "place", "scene", "progress", "chapter", "progress", "chapter", "progress", "paragraphs", "story",
     ]
     assert [p["name"] for p in events[1]["people"]] == ["Anna"]  # not in the text, so possibly a spoiler
     assert events[-1]["full"] == ["One", "Two"]
@@ -74,11 +74,11 @@ def test_parts_arrive_quickest_first(cache, ollama):
 
 def test_reading_on_only_pays_for_what_is_new(cache, ollama):
     first = welcome_back(cache, make_book(5), 2)
-    assert ollama.call_count == 6  # scene, its setting, two chapters, two versions of the story
+    assert ollama.call_count == 6  # scene, its setting, two chapters, one part of the story, short version
     assert welcome_back(cache, make_book(5), 2) == first
     assert ollama.call_count == 6
     welcome_back(cache, make_book(5), 3)
-    assert ollama.call_count == 11  # scene, its setting, one chapter, two versions of the story
+    assert ollama.call_count == 10  # scene, its setting, one chapter, one part (short version: same story as before)
 
 
 def test_never_sends_text_beyond_the_bookmark(cache, ollama):
@@ -104,7 +104,7 @@ def test_very_long_book_fits_and_reuses_merged_groups(cache, ollama):
     welcome_back(cache, make_book(100), 99)
     before = ollama.call_count
     welcome_back(cache, make_book(100), 100)
-    assert ollama.call_count - before <= 8
+    assert ollama.call_count - before <= 9
 
 
 def test_interrupted_work_resumes(cache, ollama):
@@ -141,6 +141,41 @@ def test_unknown_names_are_tried_again_then_left_out(cache):
         assert "Claude" in post.call_args.kwargs["json"]["prompt"]
     with answers("So Anna met Claude.", "So Anna left. Then Claude came."):
         assert service._write("another prompt", 100, names) == "So Anna left."
+
+
+def test_story_parts():
+    def sizes(count):
+        parts = _story_parts([str(n) for n in range(count)])
+        assert [n for part in parts for n in part] == [str(n) for n in range(count)]
+        return [len(part) for part in parts]
+    assert sizes(2) == [2]
+    assert sizes(3) == [3]
+    assert sizes(10) == [3, 3, 1, 3]
+    assert sizes(15) == [3, 3, 3, 3, 3]
+    assert sizes(16) == [6, 6, 1, 3]
+    assert all(len(sizes(count)) <= 5 for count in range(1, 200))
+
+
+def test_story_is_told_in_parts(cache, ollama):
+    events = welcome_back(cache, make_book(5), 5)
+    assert [e["paragraphs"] for e in events if e["type"] == "paragraphs"] == [["One", "Two"]] * 2
+    assert events[-1]["full"] == ["One", "Two"] * 2
+    earlier, recent = [p for p in prompts(ollama) if "Retell" in p]
+    assert "Chapter 2:" in earlier and "Chapter 3:" not in earlier
+    assert "Chapter 5:" in recent and "Chapter 2:" not in recent and "last chapters they read" in recent
+
+
+@pytest.mark.parametrize("second, reason, expected", [
+    ("Anna left.", "stop", "Anna left."),
+    ("Anna met Mr. Bo. “Hi!” Then Mr. B", "length", "Anna met Mr. Bo. “Hi!”"),
+])
+def test_answer_that_is_cut_off_is_shortened(cache, second, reason, expected):
+    replies = [{"response": "Anna went to", "done_reason": "length"}, {"response": second, "done_reason": reason}]
+    with patch("httpx.post", side_effect=[MagicMock(json=lambda r=r: r) for r in replies]) as post:
+        assert LLMService(cache).generate("prompt", 100) == expected
+        assert "at most 35 words" in post.call_args.kwargs["json"]["prompt"]
+        assert LLMService(cache).generate("prompt", 100) == expected
+        assert post.call_count == 2
 
 
 def test_introduction_is_removed(cache):

@@ -43,13 +43,13 @@ The API and the individual services are described in [backend/README.md](backend
 - Redesigned interface with search, a "Continue reading" shelf, phone layout and dark mode
 - Name check: misspelled names are corrected, and names that are not in the text are left out
 - Setting of the last scene based on a quotation from the text, or left out
+- Full recaps told in parts, so that they always reach the bookmark
 - Comparison of four local models, and the switch to `qwen3:4b-instruct`
 
 ### Phase 1: More accurate recaps (next)
 
 Later phases build on these results, so mistakes here would spread.
 
-- Make sure long recaps finish instead of being cut off mid-sentence
 - Improve settings in books made of letters and diaries, such as *Dracula*
 - Reduce wrong claims about who did what
 - Keep a small set of known passages and facts, to measure changes to prompts and models

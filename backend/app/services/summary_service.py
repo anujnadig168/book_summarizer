@@ -9,7 +9,7 @@ from app.services.llm_service import LLMService
 from app.services.name_service import NameChecker, without_sentences_naming
 
 NOTES_TOKENS = 400
-STORY_TOKENS = 800
+STORY_TOKENS = 400
 SCENE_TOKENS = 500
 PLACE_TOKENS = 200
 # Room for the system prompt and instructions
@@ -20,6 +20,9 @@ BYTES_PER_TOKEN = 3
 MIN_CHAPTER_CHARS = 400
 # Where a scene takes place is often only said when the chapter begins.
 CHAPTER_START_CHARS = 1500
+# The last chapters are told in more detail. Those before them share at most this many paragraphs.
+RECENT_CHAPTERS = 3
+MAX_EARLIER_PARTS = 4
 
 CHUNK_PROMPT = """Summarize this passage from "{title}" ({part}) in at most 150 words.
 Cover what happens, who is involved, and what changes for them. Write plain prose, past tense, no introduction.
@@ -34,23 +37,29 @@ Write plain prose, past tense, no introduction.
 SUMMARIES:
 {text}"""
 
-# Two plain requests, because small models lose the thread when writing long prose inside JSON.
-STORY_PROMPT = """A reader is returning to "{title}" by {author} after a few months and has forgotten the story.
-Below are summaries of everything they have read, in order.
-{task}
-Write plain prose in past tense. No title, no headings, no lists, no introduction.
+# The story is told in parts, each in its own request, so that a long beginning cannot use up the
+# room for the end. Plain text, because small models lose the thread in long prose inside JSON.
+PART_PROMPT = """A reader is returning to "{title}" by {author} after a few months and has forgotten the story.
+Below are summaries of some of the chapters they have read, in order. {task}{known}
+Write plain prose in past tense. No title, no headings, no lists, no introduction, no closing remarks.
 
 SUMMARIES:
 {text}"""
 
-FULL_TASK = (
-    "Retell the story so far in order, in 3 to 5 short paragraphs and at most 350 words, "
-    "saying who people are when they first come up."
+EARLIER_TASK = "Retell only the most important events, in order, in one paragraph of at most 100 words."
+RECENT_TASK = (
+    "These are the last chapters they read. Retell them in order, in two short paragraphs and at most "
+    "180 words, ending with how things stand at the end of the last chapter."
 )
-SHORT_TASK = (
-    "In one paragraph of 3 or 4 sentences, tell them only what they need to continue: "
-    "the main people, the main conflict, and how things stand now."
-)
+KNOWN_NAMES = " The reader has just been reminded who these people are, so do not introduce them again: {names}."
+
+SHORT_PROMPT = """A reader is returning to "{title}" by {author} after a few months and has forgotten the story.
+Below is the story up to where they stopped.
+In one paragraph of 3 or 4 sentences, tell them only what they need to continue: the main people, the main conflict, and how things stand now.
+Write plain prose in past tense. No title, no headings, no lists, no introduction.
+
+STORY:
+{text}"""
 
 SCENE_PROMPT = """This is the last part of "{title}" that a reader finished before putting the book down.
 Describe the scene at the very END of the text, to help them remember it:
@@ -125,7 +134,15 @@ class SummaryService:
             notes.append(f"{chapter['title']}:\n{summary}")
             yield {"type": "chapter", "number": index, "title": chapter["title"], "summary": summary}
         yield {"type": "progress", "done": len(read), "total": len(read)}
-        yield {"type": "story", **self._once(book, self._tell_story, book, notes)}
+
+        story: List[str] = []
+        parts = _story_parts(notes)
+        for index, part in enumerate(parts, 1):
+            task = RECENT_TASK if index == len(parts) else EARLIER_TASK
+            paragraphs = self._once(book, self._tell_part, book, part, task, story)
+            story += paragraphs
+            yield {"type": "paragraphs", "paragraphs": paragraphs}
+        yield {"type": "story", "short": self._once(book, self._tell_short, book, story), "full": story}
 
     def _once(self, book: dict, step, *args):
         # One step per book at a time, so simultaneous readers share work instead of repeating it.
@@ -167,16 +184,19 @@ class SummaryService:
         setting, unknown = NameChecker(text).check(answer["setting"].strip())
         return setting if clue and clue in _plain(text) and not unknown else ""
 
-    def _tell_story(self, book: dict, notes: List[str]) -> dict:
+    def _tell_part(self, book: dict, notes: List[str], task: str, before: List[str]) -> List[str]:
+        """Retell some chapters in paragraphs that follow the ones before"""
         text = self._condense(book, notes, STORY_TOKENS)
-        names = NameChecker(book["title"], book["author"], text)
+        introduced = [name for name, _ in NameChecker(*before).names.most_common(10)]
+        known = KNOWN_NAMES.format(names=", ".join(introduced)) if introduced else ""
+        prompt = PART_PROMPT.format(title=book["title"], author=book["author"], task=task, known=known, text=text)
+        answer = self._write(prompt, STORY_TOKENS, NameChecker(book["title"], book["author"], text, *before))
+        return [paragraph.strip() for paragraph in answer.split("\n") if paragraph.strip()]
 
-        def tell(task: str) -> str:
-            prompt = STORY_PROMPT.format(title=book["title"], author=book["author"], task=task, text=text)
-            return self._write(prompt, STORY_TOKENS, names)
-
-        paragraphs = [paragraph.strip() for paragraph in tell(FULL_TASK).split("\n")]
-        return {"short": tell(SHORT_TASK), "full": [paragraph for paragraph in paragraphs if paragraph]}
+    def _tell_short(self, book: dict, story: List[str]) -> str:
+        text = self._condense(book, story, STORY_TOKENS)
+        prompt = SHORT_PROMPT.format(title=book["title"], author=book["author"], text=text)
+        return self._write(prompt, STORY_TOKENS, NameChecker(book["title"], book["author"], text))
 
     def _write(self, prompt: str, tokens: int, names: NameChecker) -> str:
         """Generate prose in which every name is known, trying a second time if one is not"""
@@ -242,6 +262,19 @@ class SummaryService:
         if tokens < 500:
             raise RuntimeError("LLM_NUM_CTX must be at least 1600")
         return tokens * BYTES_PER_TOKEN
+
+
+def _story_parts(notes: List[str]) -> List[List[str]]:
+    """Divide chapters into the parts to tell the story in. The last part has the recent chapters.
+
+    Parts are counted from the start of the book, so most stay the same (and cached) when the
+    reader moves on. They get twice as long when there would be too many.
+    """
+    earlier, recent = notes[:-RECENT_CHAPTERS], notes[-RECENT_CHAPTERS:]
+    size = RECENT_CHAPTERS
+    while len(earlier) > size * MAX_EARLIER_PARTS:
+        size *= 2
+    return [earlier[start:start + size] for start in range(0, len(earlier), size)] + [recent]
 
 
 def _plain(text: str) -> str:

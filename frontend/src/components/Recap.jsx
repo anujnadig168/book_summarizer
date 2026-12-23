@@ -3,7 +3,7 @@ import bookApi from '../api/bookApi';
 import { placeLabel } from '../lib/format';
 import { saveToShelf } from '../lib/shelf';
 
-const EMPTY = { place: null, scene: null, progress: null, chapters: [], story: null };
+const EMPTY = { place: null, scene: null, progress: null, chapters: [], paragraphs: [], story: null };
 
 const LENGTHS = [
   ['short', 'In short'],
@@ -11,8 +11,11 @@ const LENGTHS = [
   ['chapters', 'By chapter'],
 ];
 
-const addPart = (recap, { type, ...part }) =>
-  type === 'chapter' ? { ...recap, chapters: [...recap.chapters, part] } : { ...recap, [type]: part };
+const addPart = (recap, { type, ...part }) => {
+  if (type === 'chapter') return { ...recap, chapters: [...recap.chapters, part] };
+  if (type === 'paragraphs') return { ...recap, paragraphs: [...recap.paragraphs, ...part.paragraphs] };
+  return { ...recap, [type]: part };
+};
 
 const Loading = ({ label }) => (
   <div className="lines" role="status" aria-label={label}><i /><i /><i /></div>
@@ -49,7 +52,7 @@ const Recap = ({ book, chapter, offset, onChangePlace }) => {
     return () => controller.abort();
   }, [book, chapter, offset, attempt]);
 
-  const { place, scene, progress, chapters, story } = recap;
+  const { place, scene, progress, chapters, paragraphs, story } = recap;
   const showProgress = !story && !error && progress;
 
   return (
@@ -122,7 +125,7 @@ const Recap = ({ book, chapter, offset, onChangePlace }) => {
           )}
 
           {length === 'short' && story && <p className="lead">{story.short}</p>}
-          {length === 'full' && story && story.full.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+          {length === 'full' && paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
           {length === 'chapters' && (
             <div className="chapters">
               {/* The most recent chapter matters most, so it comes first. */}

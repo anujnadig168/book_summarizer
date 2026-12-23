@@ -27,13 +27,13 @@ poetry run pytest
 - `GET /api/books`: Get a list of books
 - `GET /api/books/{book_id}`: Get a book and its chapters
 - `POST /api/books/{book_id}/locate`: Find a reader's place from `{"phrase": "..."}`, `{"percent": 25}` or `{"chapter": 3}`
-- `POST /api/books/{book_id}/welcome-back`: Remind a reader of the story up to `{"chapter": 3, "offset": 6101}`. Streams one JSON object per line: `place`, `scene`, `progress`, `chapter`, `story` or `error`
+- `POST /api/books/{book_id}/welcome-back`: Remind a reader of the story up to `{"chapter": 3, "offset": 6101}`. Streams one JSON object per line: `place`, `scene`, `progress`, `chapter`, `paragraphs` (of the full story, as they are written), `story` or `error`
 
 ## How Summaries Work
 
 1. `chapter_service.py` splits the book into chapters using the EPUB's table of contents, or headings in the plain text if there is no usable EPUB.
 2. `bookmark_service.py` finds the reader's place. Nothing after it is ever sent to the model.
-3. `summary_service.py` describes the last scene, summarizes each chapter in passages that fit the model's context, then tells the story so far from those summaries.
+3. `summary_service.py` describes the last scene, summarizes each chapter in passages that fit the model's context, then tells the story so far from those summaries. The story is told in up to five parts, and the last three chapters always get their own, so a recap reaches the bookmark. An answer that hits the model's length limit is asked for again, shorter.
 4. `name_service.py` checks the names in every answer against the text. Misspelled names are corrected. If a name is not in the text, the model is asked again, and sentences that still use it are left out.
 5. The setting of the last scene is only shown if the model can quote words from the text for it, and every name in it is in the text. This does not prove that the setting is right.
 6. Parsed books and all model answers are cached in `data/cache.db`. Changing the model or a prompt makes new answers; delete the file to clear everything.
