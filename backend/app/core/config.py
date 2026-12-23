@@ -24,5 +24,8 @@ LLM_MODEL = os.getenv("LLM_MODEL", "qwen3:4b-instruct")
 LLM_NUM_CTX = int(os.getenv("LLM_NUM_CTX", "4096"))
 LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "300"))
 
+# Summarize chapters of an opened book ahead of its recap, when nothing else needs the model
+BACKGROUND_SUMMARIES = os.getenv("BACKGROUND_SUMMARIES", "true").lower() not in ("false", "off", "no", "0")
+
 # Parsed books and generated summaries
 CACHE_DB_PATH = os.getenv("CACHE_DB_PATH", os.path.join(ROOT_DIR, "data", "cache.db"))

@@ -46,6 +46,7 @@ The API and the individual services are described in [backend/README.md](backend
 - Full recaps told in parts, so that they always reach the bookmark
 - Fewer mix-ups of who did what, by telling the model what came just before each passage
 - A set of known facts to measure changes to prompts and models (`backend/evals`)
+- Chapters summarized in the background when a book is opened, up to a few past the bookmark
 - Comparison of four local models, and the switch to `qwen3:4b-instruct`
 
 ### Phase 1: More accurate recaps (next)
@@ -54,12 +55,12 @@ Later phases build on these results, so mistakes here would spread.
 
 - Improve settings in books made of letters and diaries, such as *Dracula*
 - Reduce the wrong claims about who did what that remain, which are misreadings within a passage. Shorter passages and a second checking pass did not help, so this probably needs a better model
+- Compare `qwen3:8b` with the current model using `backend/evals`, before building on relationships between characters
 
-### Phase 2: First pass over the whole book
+### Phase 2: Chapter notes
 
-- Summarize chapters in the background when a book is first opened, starting with those before the bookmark
-- Save structured notes for each chapter: who appears, what changes, and which questions are left open
-- Build recaps only from notes before the bookmark, even when later chapters are already processed
+- In the same background pass, save structured notes for each chapter: who appears, what changes, and which questions are left open
+- Use only notes before the bookmark, even when later chapters are already processed
 
 ### Phase 3: Character cards and open threads
 
@@ -81,7 +82,7 @@ Later phases build on these results, so mistakes here would spread.
 ## Challenges & Considerations
 
 - **Accuracy**: small local models mix up names, places and relationships. The name check does not catch wrong claims about who did what, and a setting can be quoted from the text and still be wrong.
-- **Speed**: the first recap of a book takes over a minute, and longer further into the book.
+- **Speed**: the first recap of a book takes minutes when it is asked for before the background summaries are ready.
 - **Memory**: the model must fit on a 6 GB GPU, and Ollama's prompt cache can take 8 GB of system RAM unless it is [turned off](backend/README.md#reducing-memory-use).
 - **Book search**: Gutendex can be slow or time out. Results are saved for a day, but a new search can still fail.
-- **Spoilers**: notes and search must be limited to the bookmark once whole books are processed ahead of time.
+- **Spoilers**: notes and search must be limited to the bookmark now that chapters are processed ahead of the bookmark.

@@ -29,3 +29,11 @@ export const timeAgo = (timestamp, now = Date.now()) => {
   if (days < 365) return format.format(-Math.floor(days / 30), 'month');
   return format.format(-Math.floor(days / 365), 'year');
 };
+
+/** What to say about chapters that are summarized ahead, or null when there is nothing to say */
+export const prepareLabel = ({ state, done, total }, chapterCount) => {
+  if (state === 'working') return `Getting ready: ${done} of ${total}`;
+  if (state === 'battery') return 'Waiting for the charger';
+  if (state === 'ready') return total < chapterCount ? `Chapters 1 to ${total} are ready` : 'All chapters are ready';
+  return null;
+};

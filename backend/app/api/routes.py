@@ -1,6 +1,6 @@
 import json
 import logging
-from typing import List, Optional
+from typing import Callable, Iterator, List, Literal, Optional
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -8,6 +8,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from app.services import bookmark_service
+from app.services.background_service import background
 from app.services.book_service import BookNotSupported, BookService
 from app.services.cache import Cache
 from app.services.llm_service import LLMService
@@ -49,6 +50,34 @@ class LocateRequest(BaseModel):
 class WelcomeBackRequest(BaseModel):
     chapter: int = Field(ge=1)
     offset: int = Field(ge=1, description="Characters read of that chapter")
+
+
+class PrepareRequest(BaseModel):
+    chapter: Optional[int] = Field(None, ge=1, description="Chapter of the last bookmark, if there is one")
+
+
+class PrepareStatus(BaseModel):
+    state: Literal["working", "paused", "battery", "ready", "idle"]
+    done: int
+    total: int
+
+
+class RecapResponse(StreamingResponse):
+    """Pauses the background summaries until the recap has been sent, or the reader has left.
+
+    This is not up to the generator of the recap, which is not told when the reader leaves.
+    """
+
+    def __init__(self, lines: Iterator[str], when_done: Callable[[], None]):
+        super().__init__(lines, media_type="application/x-ndjson")
+        self.when_done = when_done
+
+    async def __call__(self, scope, receive, send) -> None:
+        try:
+            with background.paused():
+                await super().__call__(scope, receive, send)
+        finally:
+            self.when_done()
 
 
 def get_cache() -> Cache:
@@ -108,6 +137,18 @@ def locate(book_id: int, request: LocateRequest, cache: Cache = Depends(get_cach
         raise HTTPException(status_code=400, detail=str(e))
 
 
+@router.post("/books/{book_id}/prepare", status_code=202)
+def prepare(book_id: int, request: PrepareRequest, cache: Cache = Depends(get_cache)) -> None:
+    """Start summarizing chapters in the background, because the reader has opened the book"""
+    background.prepare(load_book(book_id, cache), request.chapter, cache)
+
+
+@router.get("/books/{book_id}/prepare", response_model=PrepareStatus)
+def prepare_status(book_id: int):
+    """How far the background summaries of a book are"""
+    return background.status(book_id)
+
+
 @router.post("/books/{book_id}/welcome-back")
 def welcome_back(book_id: int, request: WelcomeBackRequest, cache: Cache = Depends(get_cache)):
     """Remind the reader of the story up to their place.
@@ -130,4 +171,4 @@ def welcome_back(book_id: int, request: WelcomeBackRequest, cache: Cache = Depen
             message = str(e) if isinstance(e, RuntimeError) else "Something went wrong while preparing your recap"
             yield json.dumps({"type": "error", "message": message}) + "\n"
 
-    return StreamingResponse(lines(), media_type="application/x-ndjson")
+    return RecapResponse(lines(), lambda: background.prepare(book, request.chapter, cache))

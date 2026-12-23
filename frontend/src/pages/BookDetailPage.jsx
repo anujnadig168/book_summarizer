@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import bookApi, { errorMessage } from '../api/bookApi';
 import BookmarkPicker from '../components/BookmarkPicker';
 import Cover from '../components/Cover';
+import PrepareStatus from '../components/PrepareStatus';
 import Recap from '../components/Recap';
 import { authorName, placeLabel, recapPath } from '../lib/format';
 import { getShelf } from '../lib/shelf';
@@ -29,6 +30,18 @@ const BookDetailPage = () => {
     return () => controller.abort();
   }, [bookId]);
 
+  // The bookmark is in the address, so a recap can be reloaded and the back button works.
+  const chapter = Number(params.get('chapter'));
+  const offset = Number(params.get('offset'));
+  const hasPlace = chapter > 0 && offset > 0;
+  const saved = getShelf().find(({ id }) => id === Number(bookId));
+  const savedChapter = saved?.place.chapter;
+
+  useEffect(() => {
+    // A recap does this by itself when it is done.
+    if (book && !hasPlace) bookApi.prepare(book.id, savedChapter);
+  }, [book, hasPlace, savedChapter]);
+
   if (error) {
     return (
       <div className="notice error" role="alert">
@@ -38,12 +51,6 @@ const BookDetailPage = () => {
     );
   }
 
-  // The bookmark is in the address, so a recap can be reloaded and the back button works.
-  const chapter = Number(params.get('chapter'));
-  const offset = Number(params.get('offset'));
-  const hasPlace = chapter > 0 && offset > 0;
-  const saved = getShelf().find(({ id }) => id === Number(bookId));
-
   return (
     <div className="book-page">
       <aside>
@@ -52,6 +59,7 @@ const BookDetailPage = () => {
           <h1>{book ? book.title : 'Opening book…'}</h1>
           {book && <p>{book.author}</p>}
           {book && <p className="hint">{book.chapters.length} chapters</p>}
+          {book && <PrepareStatus book={book} />}
         </div>
       </aside>
       <div>

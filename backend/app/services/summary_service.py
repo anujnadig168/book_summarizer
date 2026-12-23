@@ -155,6 +155,13 @@ class SummaryService:
             yield {"type": "paragraphs", "paragraphs": paragraphs}
         yield {"type": "story", "short": self._once(book, self._tell_short, book, story), "full": story}
 
+    def summarize_chapters(self, book: dict, last: int) -> Iterator[int]:
+        """Do the chapter summaries that a recap needs ahead of time. Yields how many are done."""
+        names = NameChecker(book["title"], book["author"])
+        for number, chapter in enumerate(book["chapters"][:last], 1):
+            self._once(book, self._summarize_chapter, book, chapter, names)
+            yield number
+
     def _once(self, book: dict, step, *args):
         # One step per book at a time, so simultaneous readers share work instead of repeating it.
         # Not held between steps, because a reader who leaves would never release it.

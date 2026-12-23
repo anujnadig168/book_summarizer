@@ -1,7 +1,7 @@
 import hashlib
 import json
 import re
-from typing import Any, Optional, Tuple
+from typing import Any, Callable, Optional, Tuple
 
 import httpx
 
@@ -20,8 +20,10 @@ SYSTEM_PROMPT = (
 class LLMService:
     """Text generation with Ollama. Answers are cached by the exact request that produced them."""
 
-    def __init__(self, cache: Cache):
+    def __init__(self, cache: Cache, before_request: Callable[[], None] = lambda: None):
+        """before_request is called when the model is needed, and can raise an exception to stop"""
         self.cache = cache
+        self.before_request = before_request
         self.num_ctx = LLM_NUM_CTX
 
     def generate(self, prompt: str, max_tokens: int, schema: Optional[dict] = None) -> Any:
@@ -42,6 +44,7 @@ class LLMService:
         if cached is not None:
             return cached
 
+        self.before_request()
         answer, cut_off = self._request(payload)
         if cut_off and not schema:
             words = int(max_tokens * SHORTER_WORDS_PER_TOKEN)

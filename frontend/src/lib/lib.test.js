@@ -1,4 +1,4 @@
-import { authorName, lastWords, placeLabel, timeAgo } from './format';
+import { authorName, lastWords, placeLabel, prepareLabel, timeAgo } from './format';
 import { getShelf, removeFromShelf, saveToShelf } from './shelf';
 
 beforeEach(() => localStorage.clear());
@@ -8,6 +8,15 @@ test('author names read naturally', () => {
   expect(authorName('Wells, H. G. (Herbert George)')).toBe('H. G. Wells');
   expect(authorName('Homer')).toBe('Homer');
   expect(authorName('Austen, Jane, Smith, Bob')).toBe('Austen, Jane, Smith, Bob');
+});
+
+test('chapters that are summarized ahead', () => {
+  expect(prepareLabel({ state: 'working', done: 7, total: 23 }, 61)).toBe('Getting ready: 7 of 23');
+  expect(prepareLabel({ state: 'battery', done: 7, total: 23 }, 61)).toBe('Waiting for the charger');
+  expect(prepareLabel({ state: 'ready', done: 23, total: 23 }, 61)).toBe('Chapters 1 to 23 are ready');
+  expect(prepareLabel({ state: 'ready', done: 61, total: 61 }, 61)).toBe('All chapters are ready');
+  expect(prepareLabel({ state: 'paused', done: 7, total: 23 }, 61)).toBeNull();
+  expect(prepareLabel({ state: 'idle', done: 0, total: 0 }, 61)).toBeNull();
 });
 
 test('time since the bookmark', () => {

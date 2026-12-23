@@ -36,6 +36,12 @@ const bookApi = {
   /** Places matching { phrase }, { percent } or { chapter } */
   locate: async (bookId, query) => (await axios.post(`${API_URL}/api/books/${bookId}/locate`, query)).data,
 
+  /** Lets the server summarize chapters ahead of the recap. It is only a head start, so failing is fine. */
+  prepare: (bookId, chapter) => axios.post(`${API_URL}/api/books/${bookId}/prepare`, { chapter }).catch(() => {}),
+
+  /** { state, done, total } of the chapters that are summarized ahead */
+  prepareStatus: async (bookId, signal) => (await axios.get(`${API_URL}/api/books/${bookId}/prepare`, { signal })).data,
+
   /** Yields the parts of the recap as they become ready */
   async *welcomeBack(bookId, chapter, offset, signal) {
     const response = await fetch(`${API_URL}/api/books/${bookId}/welcome-back`, {

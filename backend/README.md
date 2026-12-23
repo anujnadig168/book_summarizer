@@ -33,6 +33,8 @@ Run it before and after changing a prompt or the model. Results vary between run
 - `GET /api/books`: Get a list of books
 - `GET /api/books/{book_id}`: Get a book and its chapters
 - `POST /api/books/{book_id}/locate`: Find a reader's place from `{"phrase": "..."}`, `{"percent": 25}` or `{"chapter": 3}`
+- `POST /api/books/{book_id}/prepare`: Start summarizing chapters in the background, for a reader with a bookmark in `{"chapter": 3}` or without one (`{}`)
+- `GET /api/books/{book_id}/prepare`: How far that is, as `{"state": "working", "done": 7, "total": 23}`. The state is `working`, `paused`, `battery`, `ready` or `idle`
 - `POST /api/books/{book_id}/welcome-back`: Remind a reader of the story up to `{"chapter": 3, "offset": 6101}`. Streams one JSON object per line: `place`, `scene`, `progress`, `chapter`, `paragraphs` (of the full story, as they are written), `story` or `error`
 
 ## How Summaries Work
@@ -43,6 +45,16 @@ Run it before and after changing a prompt or the model. Results vary between run
 4. `name_service.py` checks the names in every answer against the text. Misspelled names are corrected. If a name is not in the text, the model is asked again, and sentences that still use it are left out.
 5. The setting of the last scene is only shown if the model can quote words from the text for it, and every name in it is in the text. This does not prove that the setting is right.
 6. Parsed books and all model answers are cached in `data/cache.db`. Changing the model or a prompt makes new answers; delete the file to clear everything.
+
+## Background Summaries
+
+Chapter summaries take most of the time of a recap, so `background_service.py` makes them ahead of time. It starts when a book is opened, and goes on after a recap:
+
+- It does chapters from the first one to three past the bookmark, or the first 20 if there is no bookmark yet.
+- It makes way for recaps, works on one book at a time (the one opened last), and waits while a Linux computer runs on battery.
+- Recaps never use chapters past the bookmark, even when their summaries are ready.
+
+With the chapters ready, a recap of *Pride and Prejudice* up to chapter 20 took 24 seconds instead of almost 4 minutes. Getting them ready took a little over 4 minutes.
 
 ## Choosing a Model
 
@@ -89,5 +101,6 @@ Set these in `.env`:
 - `OLLAMA_HOST`, `LLM_MODEL`: the Ollama server and model
 - `LLM_NUM_CTX` (default 4096): context size in tokens. Raise it for models that support more, which means fewer and larger passages.
 - `LLM_TIMEOUT_SECONDS` (default 300): limit for a single model call
+- `BACKGROUND_SUMMARIES` (default `true`): set to `false` to only summarize when a recap is opened
 - `CACHE_DB_PATH`: where the cache is stored
 - `FRONTEND_ORIGIN` (default `http://localhost:3000`): where the frontend is served from
