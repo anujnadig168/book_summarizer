@@ -5,8 +5,9 @@ const Header = () => (
   <header className="site-header">
     <div className="container">
       <Link to="/" className="logo">
-        <svg viewBox="0 0 16 22" width="14" height="20" aria-hidden="true">
-          <path d="M1 0h14v22l-7-5.5L1 22z" fill="currentColor" />
+        <svg viewBox="2 0 19 24" width="19" height="24" aria-hidden="true">
+          <path d="M5 0h6l10 10v11a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z" fill="currentColor" />
+          <path d="M11 0l10 10h-8a2 2 0 0 1-2-2z" fill="#fff" fillOpacity="0.65" />
         </svg>
         Dogear
       </Link>
