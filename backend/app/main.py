@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes import router as api_router
 from app.core.config import FRONTEND_ORIGIN
 
-app = FastAPI(title="Book Summarizer API")
+app = FastAPI(title="Dogear API")
 
 # Configure CORS for frontend
 app.add_middleware(
@@ -19,7 +19,7 @@ app.include_router(api_router)
 
 @app.get("/")
 async def root():
-    return {"message": "Welcome to the Book Summarizer API"}
+    return {"message": "Welcome to the Dogear API"}
 
 @app.get("/health")
 async def health_check():

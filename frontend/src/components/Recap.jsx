@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import bookApi from '../api/bookApi';
-import { placeLabel } from '../lib/format';
+import { placeLabel, shortTitle } from '../lib/format';
 import { saveToShelf } from '../lib/shelf';
 
 const EMPTY = { place: null, scene: null, progress: null, chapters: [], paragraphs: [], story: null };
@@ -57,6 +57,7 @@ const Recap = ({ book, chapter, offset, onChangePlace }) => {
 
   return (
     <div className="recap">
+      <h2 className="recap-title">Previously on <cite>{shortTitle(book.title)}</cite>…</h2>
       <div className="bookmark-bar">
         <span>{place ? placeLabel(place) : 'Opening your bookmark…'}</span>
         <button type="button" className="link-button" onClick={onChangePlace}>Change bookmark</button>

@@ -15,7 +15,7 @@ const BookListPage = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    document.title = 'Browse books · BookSummarizer';
+    document.title = 'Browse books · Dogear';
     const controller = new AbortController();
     setResult(null);
     setError(null);

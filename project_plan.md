@@ -1,4 +1,4 @@
-# Book Summarization Web Application
+# Dogear
 
 ## Project Overview
 
@@ -39,7 +39,7 @@ The API and the individual services are described in [backend/README.md](backend
 
 - Chapter detection, from the EPUB contents or from headings in the text
 - Summaries by chapter, in passages that fit the model, with caching
-- Welcome back screen: last lines, last scene, and the story so far
+- "Previously on" recap: last lines, last scene, and the story so far
 - Redesigned interface with search, a "Continue reading" shelf, phone layout and dark mode
 - Name check: misspelled names are corrected, and names that are not in the text are left out
 - Setting of the last scene based on a quotation from the text, or left out

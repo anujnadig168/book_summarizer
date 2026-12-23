@@ -13,4 +13,4 @@ def test_root_endpoint():
     """Test that the root endpoint returns a 200 OK response with the welcome message"""
     response = client.get("/")
     assert response.status_code == 200
-    assert response.json() == {"message": "Welcome to the Book Summarizer API"}
+    assert response.json() == {"message": "Welcome to the Dogear API"}

@@ -2,28 +2,29 @@ import React, { useEffect } from 'react';
 
 const AboutPage = () => {
   useEffect(() => {
-    document.title = 'About · BookSummarizer';
+    document.title = 'About · Dogear';
   }, []);
 
   return (
     <article className="prose">
-      <h1>About BookSummarizer</h1>
+      <h1>About Dogear</h1>
       <p>
         You put a book down, life happened, and months later the bookmark is still there but the story is gone.
-        BookSummarizer brings you back up to speed so that you can turn the page instead of starting over.
+        Dogear brings you back up to speed so that you can turn the page instead of starting over.
       </p>
 
       <h2>How it works</h2>
       <ol>
         <li>Find your book. The library is Project Gutenberg’s collection of public domain books.</li>
         <li>Show us your bookmark: type a few words from the page, or pick a chapter or percentage.</li>
-        <li>Read the last scene first, then the story so far in as much detail as you like.</li>
+        <li>Get your “Previously on”: the last scene first, then the story so far in as much detail as you like.</li>
       </ol>
 
       <h2>No spoilers</h2>
       <p>
-        Only the text up to your bookmark is given to the AI, and it is told to use nothing else. It may still know
-        famous books from its training, so a stray detail can slip through.
+        Your recap is written only from the text up to your bookmark. A few chapters after it are summarized ahead of
+        time for your next visit, but never used or shown before you get there. The AI may still know famous books from
+        its training, so a stray detail can slip through.
       </p>
 
       <h2>Good to know</h2>

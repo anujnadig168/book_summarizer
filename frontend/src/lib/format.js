@@ -7,6 +7,9 @@ export const authorName = (name) => {
 export const authorNames = (authors) =>
   authors?.length ? authors.map(({ name }) => authorName(name)).join(', ') : 'Unknown author';
 
+/** Without the subtitle: "Frankenstein; or, the modern prometheus" -> "Frankenstein" */
+export const shortTitle = (title) => title.split(/\s*[;:]\s/)[0];
+
 export const coverUrl = (bookId) =>
   `https://www.gutenberg.org/cache/epub/${bookId}/pg${bookId}.cover.medium.jpg`;
 

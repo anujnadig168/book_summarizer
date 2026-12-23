@@ -552,6 +552,12 @@ blockquote {
   margin: 0;
 }
 
+.recap .recap-title {
+  margin: 0 0 16px;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
 .recap .section-head {
   margin-bottom: 16px;
 }

@@ -1,4 +1,4 @@
-import { authorName, lastWords, placeLabel, prepareLabel, timeAgo } from './format';
+import { authorName, lastWords, placeLabel, prepareLabel, shortTitle, timeAgo } from './format';
 import { getShelf, removeFromShelf, saveToShelf } from './shelf';
 
 beforeEach(() => localStorage.clear());
@@ -17,6 +17,12 @@ test('chapters that are summarized ahead', () => {
   expect(prepareLabel({ state: 'ready', done: 61, total: 61 }, 61)).toBe('All chapters are ready');
   expect(prepareLabel({ state: 'paused', done: 7, total: 23 }, 61)).toBeNull();
   expect(prepareLabel({ state: 'idle', done: 0, total: 0 }, 61)).toBeNull();
+});
+
+test('titles without their subtitle', () => {
+  expect(shortTitle('Frankenstein; or, the modern prometheus')).toBe('Frankenstein');
+  expect(shortTitle('Middlemarch: A Study')).toBe('Middlemarch');
+  expect(shortTitle("Alice's Adventures in Wonderland")).toBe("Alice's Adventures in Wonderland");
 });
 
 test('time since the bookmark', () => {

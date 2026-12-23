@@ -5,7 +5,7 @@ import BookmarkPicker from '../components/BookmarkPicker';
 import Cover from '../components/Cover';
 import PrepareStatus from '../components/PrepareStatus';
 import Recap from '../components/Recap';
-import { authorName, placeLabel, recapPath } from '../lib/format';
+import { authorName, placeLabel, recapPath, shortTitle } from '../lib/format';
 import { getShelf } from '../lib/shelf';
 
 const BookDetailPage = () => {
@@ -22,7 +22,6 @@ const BookDetailPage = () => {
     bookApi.getBook(bookId, controller.signal)
       .then((data) => {
         setBook({ ...data, author: authorName(data.author) });
-        document.title = `${data.title} · BookSummarizer`;
       })
       .catch((err) => {
         if (!controller.signal.aborted) setError(errorMessage(err, 'This book could not be opened.'));
@@ -36,6 +35,10 @@ const BookDetailPage = () => {
   const hasPlace = chapter > 0 && offset > 0;
   const saved = getShelf().find(({ id }) => id === Number(bookId));
   const savedChapter = saved?.place.chapter;
+
+  useEffect(() => {
+    if (book) document.title = `${hasPlace ? `Previously on ${shortTitle(book.title)}` : book.title} · Dogear`;
+  }, [book, hasPlace]);
 
   useEffect(() => {
     // A recap does this by itself when it is done.

@@ -13,7 +13,7 @@ const HomePage = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    document.title = 'BookSummarizer';
+    document.title = 'Dogear';
     const controller = new AbortController();
     bookApi.getBooks('', 1, controller.signal)
       .then(({ results }) => setPopular(results.slice(0, 12)))

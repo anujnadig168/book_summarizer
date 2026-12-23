@@ -1,12 +1,12 @@
-# Book Summarization Web Application
+# Dogear
 
-A web application that allows users to select books from open sources, show where their bookmark is, and get an AI-generated reminder of the story up to that point, without spoilers.
+Pick your book back up. Dogear is a web application that allows users to select books from open sources, show where their bookmark is, and get an AI-generated reminder of the story up to that point, without spoilers.
 
 ## Features
 
 - Browse and search for books from Project Gutenberg
 - Find your place by typing a few words from the page, or by chapter or percentage
-- See the last lines you read, the last scene and who was in it, and the story so far (short, full or by chapter)
+- Get your "Previously on" recap: the last lines you read, the last scene and who was in it, and the story so far (short, full or by chapter)
 - Keep bookmarks in the browser to continue reading later
 - Modern, responsive UI built with React
 
@@ -82,7 +82,7 @@ personal_app/book_summarizer/
 2. Browse the available books or search for a specific book
 3. Select a book to view its details
 4. Type a few words from the page you stopped at, or pick a chapter or percentage
-5. Confirm your place to get your recap. The first one for a book takes a while; finished chapters are saved
+5. Confirm your place to get your "Previously on" recap. The first one for a book takes a while; finished chapters are saved
 
 ## Testing
 
