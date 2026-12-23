@@ -1,74 +1,55 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:8000';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+
+/** A message for the reader, from the server's explanation where there is one. */
+export const errorMessage = (error, fallback) => {
+  const detail = error.response?.data?.detail;
+  if (typeof detail === 'string') return detail;
+  if (error.code === 'ERR_NETWORK') return 'Cannot reach the book server. Is the backend running?';
+  return fallback;
+};
+
+/** Yields one parsed object per line of a streamed response. */
+export async function* readLines(stream) {
+  const reader = stream.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  while (true) {
+    const { done, value } = await reader.read();
+    buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop();
+    for (const line of lines) if (line.trim()) yield JSON.parse(line);
+    if (done) break;
+  }
+  if (buffer.trim()) yield JSON.parse(buffer);
+}
 
 const bookApi = {
-  /**
-   * Get a list of books
-   * @param {string} search - Optional search term
-   * @param {number} page - Page number
-   * @returns {Promise} Promise object with book list response
-   */
-  getBooks: async (search = '', page = 1) => {
-    try {
-      const response = await axios.get(`${API_URL}/api/books`, {
-        params: { search, page }
-      });
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching books:', error);
-      throw error;
-    }
-  },
+  getBooks: async (search = '', page = 1, signal) =>
+    (await axios.get(`${API_URL}/api/books`, { params: { search, page }, signal })).data,
 
-  /**
-   * Get a specific book by ID
-   * @param {number} bookId - The ID of the book to fetch
-   * @returns {Promise} Promise object with book details
-   */
-  getBookById: async (bookId) => {
-    try {
-      const response = await axios.get(`${API_URL}/api/books/${bookId}`);
-      return response.data;
-    } catch (error) {
-      console.error(`Error fetching book ${bookId}:`, error);
-      throw error;
-    }
-  },
+  /** { id, title, author, chapters: [{ number, title, percent }] } */
+  getBook: async (bookId, signal) => (await axios.get(`${API_URL}/api/books/${bookId}`, { signal })).data,
 
-  /**
-   * Get the chapters of a book
-   * @param {number} bookId - The ID of the book
-   * @returns {Promise} Promise object with a list of { number, title }
-   */
-  getChapters: async (bookId) => {
-    try {
-      const response = await axios.get(`${API_URL}/api/books/${bookId}/chapters`);
-      return response.data;
-    } catch (error) {
-      console.error(`Error fetching chapters of book ${bookId}:`, error);
-      throw error;
-    }
-  },
+  /** Places matching { phrase }, { percent } or { chapter } */
+  locate: async (bookId, query) => (await axios.post(`${API_URL}/api/books/${bookId}/locate`, query)).data,
 
-  /**
-   * Request a summary of a book up to and including a chapter
-   * @param {number} bookId - The ID of the book
-   * @param {number} chapter - The number of the last chapter to include
-   * @returns {Promise} Promise object with summary response
-   */
-  summarizeBook: async (bookId, chapter) => {
-    try {
-      const response = await axios.post(`${API_URL}/api/summarize`, {
-        book_id: bookId,
-        chapter
-      });
-      return response.data;
-    } catch (error) {
-      console.error('Error summarizing book:', error);
-      throw error;
+  /** Yields the parts of the recap as they become ready */
+  async *welcomeBack(bookId, chapter, offset, signal) {
+    const response = await fetch(`${API_URL}/api/books/${bookId}/welcome-back`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chapter, offset }),
+      signal,
+    });
+    if (!response.ok) {
+      const { detail } = await response.json().catch(() => ({}));
+      throw new Error(typeof detail === 'string' ? detail : 'This bookmark could not be opened.');
     }
-  }
+    yield* readLines(response.body);
+  },
 };
 
 export default bookApi;

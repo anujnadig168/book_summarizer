@@ -1,46 +1,77 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import homepageBook from '../homepage_book.jpg';
+import bookApi, { errorMessage } from '../api/bookApi';
+import BookGrid from '../components/BookGrid';
+import Cover from '../components/Cover';
+import SearchBox from '../components/SearchBox';
+import { placeLabel, recapPath, timeAgo } from '../lib/format';
+import { getShelf, removeFromShelf } from '../lib/shelf';
 
 const HomePage = () => {
+  const [shelf, setShelf] = useState(getShelf);
+  const [popular, setPopular] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    document.title = 'BookSummarizer';
+    const controller = new AbortController();
+    bookApi.getBooks('', 1, controller.signal)
+      .then(({ results }) => setPopular(results.slice(0, 12)))
+      .catch((err) => {
+        if (!controller.signal.aborted) setError(errorMessage(err, 'Popular books could not be loaded.'));
+      });
+    return () => controller.abort();
+  }, []);
+
   return (
-    <div style={{ backgroundColor: '#ffffff' }}>
-      <div className="container" style={{ padding: '2rem 0' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
-          <div style={{ padding: '2rem 0' }}>
-            <div>
-              <h1 style={{ fontSize: '2.5rem', fontWeight: 'bold', marginBottom: '1.5rem', color: '#111827' }}>
-                Summarize any book with AI
-              </h1>
-              <p style={{ fontSize: '1.125rem', marginBottom: '2rem', color: '#6b7280' }}>
-                Select books from our library, choose how far you have read, and get instant AI-generated summaries. 
-                Perfect for research, study, or when you need to quickly understand a book's content.
-              </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <Link
-                  to="/books"
-                  className="btn"
+    <>
+      <section className="hero">
+        <h1>Pick your book back up</h1>
+        <p>
+          Tell us where your bookmark is. We’ll remind you what was happening, who was there and how
+          the story got to that point, without spoiling what comes next.
+        </p>
+        <SearchBox />
+      </section>
+
+      {shelf.length > 0 && (
+        <section>
+          <h2>Continue reading</h2>
+          <ul className="shelf">
+            {shelf.map(({ id, title, author, place, savedAt }) => (
+              <li key={id}>
+                <Link to={recapPath(id, place)}>
+                  <Cover bookId={id} title={title} />
+                  <div>
+                    <strong>{title}</strong>
+                    <span>{author}</span>
+                    <span>{placeLabel(place)}</span>
+                    <div className="meter" aria-hidden="true"><i style={{ width: `${place.percent}%` }} /></div>
+                    <span className="hint">Bookmarked {timeAgo(savedAt)}</span>
+                  </div>
+                </Link>
+                <button
+                  type="button"
+                  className="remove"
+                  aria-label={`Remove ${title} from this list`}
+                  onClick={() => setShelf(removeFromShelf(id))}
                 >
-                  Browse Books
-                </Link>
-                <Link to="/about" style={{ fontWeight: '600', color: '#111827', textDecoration: 'none' }}>
-                  Learn more <span>→</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-          <div style={{ padding: '1rem' }}>
-            <div>
-              <img 
-                src={homepageBook}
-                width={450} height={450}
-                alt="book"
-              />
-            </div>
-          </div>
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section>
+        <div className="section-head">
+          <h2>Popular books</h2>
+          <Link to="/books">Browse all</Link>
         </div>
-      </div>
-    </div>
+        {error ? <p className="notice error">{error}</p> : <BookGrid books={popular} />}
+      </section>
+    </>
   );
 };
 
