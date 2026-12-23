@@ -1,146 +1,53 @@
+import asyncio
+from unittest.mock import MagicMock, patch
+
 import pytest
-import textwrap
-import httpx
-from unittest.mock import patch, MagicMock
-from app.services.book_service import BookService
 
-class TestBookService:
-    @pytest.mark.asyncio
-    @patch("httpx.AsyncClient.get")
-    async def test_get_books(self, mock_get):
-        """Test fetching a list of books from Project Gutenberg."""
-        # Mock the API response
-        mock_response = MagicMock()
-        mock_response.raise_for_status = MagicMock()
-        mock_response.json.return_value = {
-            "count": 2,
-            "results": [
-                {
-                    "id": 1,
-                    "title": "Test Book 1",
-                    "authors": [{"name": "Author 1"}]
-                },
-                {
-                    "id": 2,
-                    "title": "Test Book 2",
-                    "authors": [{"name": "Author 2"}]
-                }
-            ]
-        }
-        mock_get.return_value = mock_response
+from app.services.book_service import BookNotSupported, BookService
+from app.services.cache import Cache
 
-        # Call the method
-        result = await BookService.get_books(search_query="test", page=1, limit=20)
-        
-        # Verify the result
-        assert len(result["results"]) == 2
-        assert result["results"][0]["title"] == "Test Book 1"
-        assert result["results"][1]["title"] == "Test Book 2"
-        
-        # Verify the API was called correctly
-        mock_get.assert_called_once()
-        args, kwargs = mock_get.call_args
-        assert kwargs["params"]["search"] == "test"
-        assert kwargs["params"]["page"] == 1
+TEXT = "\n\n\n".join(f"CHAPTER {n}\n\n" + f"Story {n}. " * 100 for n in ("I", "II", "III"))
 
-    @pytest.mark.asyncio
-    @patch("httpx.AsyncClient.get")
-    async def test_get_book_by_id(self, mock_get):
-        """Test fetching a specific book by ID."""
-        # Mock the API response
-        mock_response = MagicMock()
-        mock_response.raise_for_status = MagicMock()
-        mock_response.json.return_value = {
-            "id": 1,
-            "title": "Test Book",
-            "authors": [{"name": "Test Author"}],
-            "formats": {
-                "text/plain": "http://example.com/book.txt"
-            }
-        }
-        mock_get.return_value = mock_response
 
-        # Call the method
-        result = await BookService.get_book_by_id(1)
-        
-        # Verify the result
-        assert result["id"] == 1
-        assert result["title"] == "Test Book"
-        assert result["authors"][0]["name"] == "Test Author"
-        
-        # Verify the API was called correctly
-        mock_get.assert_called_once()
+def response(json=None, content=b""):
+    return MagicMock(json=MagicMock(return_value=json), content=content)
 
-    @patch("requests.get")
-    def test_download_book_text(self, mock_get):
-        """Test downloading book text content."""
-        # Mock the response
-        mock_response = MagicMock()
-        mock_response.text = "This is the book content."
-        mock_response.raise_for_status = MagicMock()
-        mock_get.return_value = mock_response
 
-        # Call the method
-        result = BookService.download_book_text("http://example.com/book.txt")
-        
-        # Verify the result
-        assert result == "This is the book content."
-        
-        # Verify the API was called correctly
-        mock_get.assert_called_once_with("http://example.com/book.txt", timeout=30.0)
+@patch("httpx.AsyncClient.get")
+def test_get_books(mock_get):
+    mock_get.return_value = response({"count": 1, "results": [{"id": 1, "title": "Test Book"}]})
+    result = asyncio.run(BookService.get_books(search_query="test", page=2))
+    assert result["results"][0]["title"] == "Test Book"
+    assert mock_get.call_args.kwargs["params"] == {"search": "test", "page": 2}
 
-    def test_paginate_text(self):
-        """Test text pagination functionality."""
-        # Since we don't have the full implementation of paginate_text,
-        # I'm making an educated guess about its behavior based on its name
-        # and how it might be used in the application
-        
-        # Create a sample text
-        sample_text = "This is line one.\nThis is line two.\nThis is line three."
-        
-        # If paginate_text exists and works as the name suggests, it should
-        # split text into pages of approximately max_chars_per_page characters
-        if hasattr(BookService, 'paginate_text'):
-            result = BookService.paginate_text(sample_text, max_chars_per_page=20)
-            
-            # Verify the result based on expected behavior
-            # This will depend on the actual implementation
-            # For now, let's just check that the method exists and can be called
-            assert result is not None
-    
 
-    def test_extract_text_to_page(self):
-        """Test text extraction functionality."""
-        chars_per_page = 3000
-        # Create a sample text with enough content to span multiple pages
-        padding = "X" * chars_per_page  # Create actual padding with 'X' characters
-        sample_text = "Page1Content" + padding + "Page2Content" + padding + "Page3Content" + padding
-        
-        # Test case 1: Extract from first page
-        result = BookService.extract_text_to_page(sample_text, 1, chars_per_page, 3)
-        assert result == sample_text[:chars_per_page*3]
-        assert "Page1Content" in result
-        assert "Page2Content" in result
-        assert "Page3Content" in result
-        
-        # Test case 2: Extract from second page
-        result = BookService.extract_text_to_page(sample_text, 2, chars_per_page, 3)
-        assert result == sample_text[chars_per_page:chars_per_page*3]
-        assert "Page1Content" not in result
-        assert "Page2Content" in result
-        assert "Page3Content" in result
-        
-        # # Test case 3: Extract with different page size
-        # small_chars_per_page = 150
-        # result = BookService.extract_text_to_page(sample_text, 3, small_chars_per_page)
-        # assert result == sample_text[small_chars_per_page*2:small_chars_per_page*3]
-        
-        # # Test case 4: Handle empty text
-        # result = BookService.extract_text_to_page("", 1, chars_per_page)
-        # assert result == ""
-        
-        # # Test case 5: Handle page number beyond text length
-        # long_page_num = 100
-        # result = BookService.extract_text_to_page(sample_text, long_page_num, chars_per_page)
-        # assert result == ""
+@patch("httpx.AsyncClient.get")
+def test_get_book_by_id(mock_get):
+    mock_get.return_value = response({"id": 1, "title": "Test Book"})
+    assert asyncio.run(BookService.get_book_by_id(1))["title"] == "Test Book"
+    mock_get.assert_called_once()
 
+
+def test_book_is_downloaded_once_and_falls_back_to_text(tmp_path):
+    cache = Cache(str(tmp_path / "cache.db"))
+    details = {
+        "title": "Test Book",
+        "authors": [{"name": "A"}, {"name": "B"}],
+        "formats": {"application/epub+zip": "http://x/1.epub", "text/plain; charset=utf-8": "http://x/1.txt"},
+    }
+    replies = [response(details), response(content=b"not a zip"), response(content=TEXT.encode())]
+    with patch("httpx.get", side_effect=replies) as get:
+        first = BookService.get_book_with_chapters(1, cache)
+        second = BookService.get_book_with_chapters(1, cache)
+    assert get.call_count == 3
+    assert first == second
+    assert first["author"] == "A, B"
+    assert [c["title"] for c in first["chapters"]] == ["CHAPTER I", "CHAPTER II", "CHAPTER III"]
+
+
+def test_book_without_text_is_rejected_and_not_cached(tmp_path):
+    cache = Cache(str(tmp_path / "cache.db"))
+    with patch("httpx.get", return_value=response({"title": "Audio", "formats": {"audio/mpeg": "http://x"}})):
+        with pytest.raises(BookNotSupported):
+            BookService.get_book_with_chapters(1, cache)
+    assert cache.get("book:1:1") is None

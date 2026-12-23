@@ -8,10 +8,11 @@ const BookDetailPage = () => {
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [pageNumber, setPageNumber] = useState(20);
+  const [chapters, setChapters] = useState(null);
+  const [chapter, setChapter] = useState(1);
   const [summarizing, setSummarizing] = useState(false);
   const [summary, setSummary] = useState(null);
-  const [originalText, setOriginalText] = useState(null);
+  const [summaryError, setSummaryError] = useState(null);
 
   useEffect(() => {
     const loadBookDetails = async () => {
@@ -27,43 +28,30 @@ const BookDetailPage = () => {
       }
     };
 
-    loadBookDetails();
-  }, [bookId]);
+    const loadChapters = async () => {
+      try {
+        setChapters(await bookApi.getChapters(bookId));
+      } catch (err) {
+        setSummaryError(err.response?.data?.detail || 'Failed to load the chapters of this book.');
+      }
+    };
 
-  const handlePageNumberChange = (e) => {
-    setPageNumber(parseInt(e.target.value) || 1);
-  };
+    loadBookDetails();
+    loadChapters();
+  }, [bookId]);
 
   const handleSummarize = async () => {
     try {
       setSummarizing(true);
       setSummary(null);
-      setOriginalText(null);
-      
-      // Find text URL if available
-      let textUrl = null;
-      if (book && book.formats) {
-        for (const [format, url] of Object.entries(book.formats)) {
-          if (format.includes('text/plain')) {
-            textUrl = url;
-            break;
-          }
-        }
-      }
-      
-      const summaryData = await bookApi.summarizeBook(bookId, pageNumber, textUrl);
-      setSummary(summaryData);
-      
-      // Store the original text if it's provided in the response
-      if (summaryData.original_text) {
-        setOriginalText(summaryData.original_text);
-      }
-      
-      setSummarizing(false);
+      setSummaryError(null);
+      setSummary(await bookApi.summarizeBook(bookId, chapter));
     } catch (err) {
-      setError('Failed to generate summary. Please try again later.');
+      setSummaryError(
+        err.response?.data?.detail || 'Failed to generate summary. Please try again later.'
+      );
+    } finally {
       setSummarizing(false);
-      console.error('Error generating summary:', err);
     }
   };
 
@@ -149,23 +137,27 @@ const BookDetailPage = () => {
           <div className="flex flex-col space-y-4">
             <div>
               <label
-                htmlFor="pageNumber"
+                htmlFor="chapter"
                 className="block text-sm font-medium text-gray-700 mb-1"
               >
-                Enter the page number up to which you want the book summarized:
+                Summarize the book up to the end of:
               </label>
               <div className="mt-1">
-                <input
-                  type="number"
-                  name="pageNumber"
-                  id="pageNumber"
-                  value={pageNumber}
-                  onChange={handlePageNumberChange}
-                  min="1"
-                  max="5000"
-                  style={{ width: '50px' }}
+                <select
+                  id="chapter"
+                  value={chapter}
+                  onChange={(e) => setChapter(Number(e.target.value))}
+                  disabled={!chapters}
                   className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md"
-                />
+                >
+                  {chapters ? (
+                    chapters.map(({ number, title }) => (
+                      <option key={number} value={number}>{title}</option>
+                    ))
+                  ) : (
+                    <option>{summaryError ? 'Chapters unavailable' : 'Loading chapters...'}</option>
+                  )}
+                </select>
               </div>
             </div>
             
@@ -173,7 +165,7 @@ const BookDetailPage = () => {
               <div>
                 <button
                   onClick={handleSummarize}
-                  disabled={summarizing}
+                  disabled={summarizing || !chapters}
                   style={{ width: '150px', minWidth: '100px', height: '35px', minHeight: '35px' }}
                   className={`inline-flex justify-center items-center rounded-md border border-transparent shadow-md px-10 py-2 text-sm font-medium text-white transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 ${
                     summarizing
@@ -200,30 +192,19 @@ const BookDetailPage = () => {
                 )}
                 </button>
               </div>
+              {summarizing && (
+                <p className="mt-2 text-sm text-gray-500">
+                  The first summary of a book can take several minutes. Finished chapters are saved.
+                </p>
+              )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Original Text Content Section */}
-      {originalText && (
-        <div className="mt-8 bg-white shadow overflow-hidden sm:rounded-lg">
-          <div className="px-4 py-5 sm:px-6">
-            <h3 className="text-lg leading-6 font-medium text-gray-900">
-              Original Text Content (Used for Summarization)
-            </h3>
-            <p className="mt-1 max-w-2xl text-sm text-gray-500">
-              Text excerpt from "{book.title}" up to page {pageNumber}
-            </p>
-          </div>
-          <div className="border-t border-gray-200 px-8 py-6 sm:px-10">
-            <div className="max-h-80 overflow-y-auto mb-4">
-              <p className="text-gray-700 whitespace-pre-line text-sm">{originalText}</p>
-            </div>
-            <div className="text-xs text-gray-500 mt-2">
-              <em>Note: Text begins from Chapter 1, excluding front matter.</em>
-            </div>
-          </div>
+      {summaryError && (
+        <div className="mt-8 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+          {summaryError}
         </div>
       )}
 
@@ -232,7 +213,7 @@ const BookDetailPage = () => {
         <div className="mt-8 bg-white shadow overflow-hidden sm:rounded-lg">
           <div className="px-4 py-5 sm:px-6">
             <h3 className="text-lg leading-6 font-medium text-gray-900">
-              Summary up to page {summary.page_number}
+              Summary up to {summary.chapters[summary.chapters.length - 1].title}
             </h3>
             <p className="mt-1 max-w-2xl text-sm text-gray-500">
               AI-generated summary of "{summary.book_title}" by {summary.author}
@@ -240,6 +221,12 @@ const BookDetailPage = () => {
           </div>
           <div className="border-t border-gray-200 px-8 py-6 sm:px-10">
             <p className="text-gray-700 whitespace-pre-line">{summary.summary}</p>
+            {summary.chapters.map(({ number, title, summary: chapterSummary }) => (
+              <details key={number} className="mt-4">
+                <summary className="text-sm font-medium text-gray-900">{title}</summary>
+                <p className="mt-1 text-gray-700 whitespace-pre-line text-sm">{chapterSummary}</p>
+              </details>
+            ))}
           </div>
         </div>
       )}

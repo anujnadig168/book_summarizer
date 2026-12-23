@@ -4,6 +4,9 @@ from dotenv import load_dotenv
 # Load environment variables from .env file
 load_dotenv()
 
+# Project directories
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 # API settings
 API_PREFIX = "/api"
 
@@ -14,6 +17,10 @@ GUTENBERG_API_URL = "https://gutendex.com/books/"
 # Ollama settings (local deployment)
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 LLM_MODEL = os.getenv("LLM_MODEL", "llama2")
+# Tokens the model can take in, prompt and answer together. Text is chunked to fit this.
+# Ollama silently drops whatever does not fit, so don't set it above the model's real limit.
+LLM_NUM_CTX = int(os.getenv("LLM_NUM_CTX", "4096"))
+LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "300"))
 
-# Project directories
-ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Parsed books and generated summaries
+CACHE_DB_PATH = os.getenv("CACHE_DB_PATH", os.path.join(ROOT_DIR, "data", "cache.db"))
