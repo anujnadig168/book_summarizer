@@ -36,6 +36,25 @@ poetry run pytest
 3. `summary_service.py` describes the last scene, summarizes each chapter in passages that fit the model's context, then tells the story so far from those summaries.
 4. Parsed books and all model answers are cached in `data/cache.db`. Changing the model or a prompt makes new answers; delete the file to clear everything.
 
+## Choosing a Model
+
+The recommended model is `qwen3:4b-instruct`. To use another, pull it with `ollama pull`, set `LLM_MODEL` in `.env` and restart the backend. Recaps are then written again, because saved ones belong to the model that wrote them.
+
+These were compared in December 2026 on an RTX 2060 (6 GB) with a 4096-token context. Times are for a first recap of *Pride and Prejudice* (to 12%) and *Alice's Adventures in Wonderland* (to 40%).
+
+| Model | *P&P* | *Alice* | GPU memory in use | Findings |
+|---|---|---|---|---|
+| `qwen3:4b-instruct` | 83s | 68s | 3.1 GB | Most accurate story overall; some misspelled names and wrong settings |
+| `llama3.2` | 66s | 65s | 2.6 GB | Stories stopped well before the bookmark; wrong settings |
+| `qwen3.5:4b` | 155s* | 80s | 3.8 GB | Best last scenes; stories were cut off and had invented details |
+| `gemma4:e2b-it-qat` | 123s* | 45s | 2.7 GB | Often too vague; left out major events |
+
+\* Includes a slow first load from disk.
+
+This was one run per book, checked by hand, so treat it as a guide. All of these models get some facts wrong. Ollama also used 3 to 6 GB of system RAM during a recap, and frees it after about 5 minutes without use.
+
+Prefer models that answer directly: the app does not turn off "thinking", which can use up the answer's token limit.
+
 ## Settings
 
 Set these in `.env`:

@@ -26,7 +26,8 @@ personal_app/book_summarizer/
 
 - Python 3.11 or higher
 - Node.js and npm
-- [Ollama](https://ollama.com) with a model pulled (`ollama pull llama2`)
+- [Ollama](https://ollama.com) with the default model pulled (`ollama pull qwen3:4b-instruct`, a 2.5 GB download)
+- For reasonable speed, a GPU with about 4 GB of free memory, plus about 6 GB of free RAM
 
 ### Backend Setup
 
@@ -46,7 +47,7 @@ personal_app/book_summarizer/
    cp .env.template .env
    ```
 
-4. Edit the `.env` file if your Ollama address or model differs.
+4. Edit the `.env` file if your Ollama address or model differs. See [Choosing a Model](backend/README.md#choosing-a-model).
 
 5. Start the backend server:
    ```
@@ -109,6 +110,9 @@ poetry run pytest
 
 - If you get a "README.md not found" error during Poetry installation, create an empty README.md file in the backend directory.
 - If the backend server fails to start with an "Address already in use" error, try changing the port number in the command.
+- If recaps fail with "Could not reach Ollama", check that Ollama is running (`ollama list`).
+- If recaps fail with "Ollama returned error 404", pull the model named in `backend/.env`.
+- If recaps are very slow, run `ollama ps` during one: the model should show "100% GPU". On a laptop, plug in the charger.
 
 ### Frontend Issues
 

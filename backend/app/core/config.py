@@ -18,7 +18,7 @@ GUTENBERG_API_URL = "https://gutendex.com/books/"
 # LLM settings
 # Ollama settings (local deployment)
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
-LLM_MODEL = os.getenv("LLM_MODEL", "llama2")
+LLM_MODEL = os.getenv("LLM_MODEL", "qwen3:4b-instruct")
 # Tokens the model can take in, prompt and answer together. Text is chunked to fit this.
 # Ollama silently drops whatever does not fit, so don't set it above the model's real limit.
 LLM_NUM_CTX = int(os.getenv("LLM_NUM_CTX", "4096"))
