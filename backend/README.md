@@ -91,6 +91,15 @@ These were compared in December 2026 on an RTX 2060 (6 GB) with a 4096-token con
 
 This was one run per book, checked by hand, so treat it as a guide. All of these models get some facts wrong.
 
+`qwen3:8b` was compared later, with thinking turned off, on 13 chapters with known facts (`evals`) and a full recap of *Pride and Prejudice* to chapter 20:
+
+| Model | Facts found | Mistakes | Per chapter | Full recap with characters | GPU memory in use |
+|---|---|---|---|---|---|
+| `qwen3:4b-instruct` (two runs) | 18 and 16 of 19 | 0 and 1 | 16s | 4.6 min | 3.1 GB |
+| `qwen3:8b` (one run) | 17 of 19 | 0 | 55s | 15.3 min | 4.7 GB, with 21% of the model on the CPU |
+
+Its chapter summaries read better and its character descriptions were more useful, but its recap said that Darcy proposed to Elizabeth and that she was engaged to Mr. Collins. A model of this size needs a GPU with about 8 GB.
+
 Prefer models that answer directly: the app does not turn off "thinking", which can use up the answer's token limit.
 
 ## Reducing Memory Use
