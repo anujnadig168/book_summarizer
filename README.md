@@ -27,7 +27,7 @@ personal_app/book_summarizer/
 - Python 3.11 or higher
 - Node.js and npm
 - [Ollama](https://ollama.com) with the default model pulled (`ollama pull qwen3:4b-instruct`, a 2.5 GB download)
-- For reasonable speed, a GPU with about 4 GB of free memory, plus about 6 GB of free RAM
+- For reasonable speed, a GPU with about 4 GB of free memory, plus about 3 GB of free RAM with [Ollama's prompt cache turned off](backend/README.md#reducing-memory-use), or up to 9 GB without
 
 ### Backend Setup
 

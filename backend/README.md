@@ -53,9 +53,28 @@ These were compared in December 2026 on an RTX 2060 (6 GB) with a 4096-token con
 
 \* Includes a slow first load from disk.
 
-This was one run per book, checked by hand, so treat it as a guide. All of these models get some facts wrong. Ollama also used 3 to 6 GB of system RAM during a recap, and frees it after about 5 minutes without use.
+This was one run per book, checked by hand, so treat it as a guide. All of these models get some facts wrong.
 
 Prefer models that answer directly: the app does not turn off "thinking", which can use up the answer's token limit.
+
+## Reducing Memory Use
+
+Ollama keeps earlier prompts in system RAM, up to 8 GB by default, until the model has not been used for about 5 minutes. This does not help recaps, because every request is about a different text. Turning it off made no difference to speed:
+
+| Prompt cache | RAM used by the model process |
+|---|---|
+| Default | 5.2 GB after a short recap, 8.4 GB after long ones |
+| Off | 0.9 GB, and 2.8 GB for a moment while the model loads |
+
+On Linux, where Ollama runs as a systemd service:
+
+```
+sudo mkdir -p /etc/systemd/system/ollama.service.d
+printf '[Service]\nEnvironment="LLAMA_ARG_CACHE_RAM=0"\n' | sudo tee /etc/systemd/system/ollama.service.d/cache-ram.conf
+sudo systemctl daemon-reload && sudo systemctl restart ollama
+```
+
+If you start Ollama yourself, use `LLAMA_ARG_CACHE_RAM=0 ollama serve`. The setting applies to everything that uses Ollama. If you also have long chats with it, a limit in MiB such as `1024` keeps some of the benefit. This was tested with Ollama 0.40.25.
 
 ## Settings
 

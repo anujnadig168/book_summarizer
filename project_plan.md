@@ -81,6 +81,6 @@ Later phases build on these results, so mistakes here would spread.
 
 - **Accuracy**: small local models mix up names, places and relationships. The name check does not catch wrong claims about who did what, and a setting can be quoted from the text and still be wrong.
 - **Speed**: the first recap of a book takes over a minute, and longer further into the book.
-- **Memory**: the model must fit on a 6 GB GPU, and Ollama also uses 3 to 6 GB of system RAM during a recap.
+- **Memory**: the model must fit on a 6 GB GPU, and Ollama's prompt cache can take 8 GB of system RAM unless it is [turned off](backend/README.md#reducing-memory-use).
 - **Book search**: Gutendex can be slow or time out. Results are saved for a day, but a new search can still fail.
 - **Spoilers**: notes and search must be limited to the bookmark once whole books are processed ahead of time.
