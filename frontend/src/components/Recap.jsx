@@ -79,7 +79,7 @@ const Recap = ({ book, chapter, offset, onChangePlace }) => {
           <h2>What was happening</h2>
           {scene ? (
             <>
-              <p className="setting">{scene.setting}</p>
+              {scene.setting && <p className="setting">{scene.setting}</p>}
               <p>{scene.happening}</p>
               {scene.people.length > 0 && (
                 <ul className="people" aria-label="Who is there">

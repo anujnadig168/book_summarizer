@@ -12,6 +12,7 @@ from app.services import llm_service
 from app.services.cache import Cache
 from app.services.chapter_service import PARSER_VERSION
 from app.services.llm_service import LLMService
+from app.services.name_service import NameChecker
 from app.services.summary_service import SummaryService
 
 
@@ -43,8 +44,10 @@ def ollama():
         assert prompt_tokens + options["num_predict"] <= options["num_ctx"]
         properties = json.get("format", {}).get("properties", {})
         if "setting" in properties:
+            answer = dumps({"clue": "Anna reads", "setting": "Home"})
+        elif "people" in properties:
             people = [{"name": "Anna", "note": "reads"}, {"name": "Mrs. Spoiler", "note": "is not in the text"}]
-            answer = dumps({"setting": "Home", "happening": "Reading", "people": people})
+            answer = dumps({"happening": "Reading", "people": people})
         elif "Retell the story" in json["prompt"]:
             answer = "One\n\nTwo\n"
         else:
@@ -71,11 +74,11 @@ def test_parts_arrive_quickest_first(cache, ollama):
 
 def test_reading_on_only_pays_for_what_is_new(cache, ollama):
     first = welcome_back(cache, make_book(5), 2)
-    assert ollama.call_count == 5  # scene, two chapters, two versions of the story
+    assert ollama.call_count == 6  # scene, its setting, two chapters, two versions of the story
     assert welcome_back(cache, make_book(5), 2) == first
-    assert ollama.call_count == 5
+    assert ollama.call_count == 6
     welcome_back(cache, make_book(5), 3)
-    assert ollama.call_count == 9  # scene, one chapter, two versions of the story
+    assert ollama.call_count == 11  # scene, its setting, one chapter, two versions of the story
 
 
 def test_never_sends_text_beyond_the_bookmark(cache, ollama):
@@ -114,6 +117,32 @@ def test_interrupted_work_resumes(cache, ollama):
     assert ollama.call_count - before == 3
 
 
+def answers(*replies):
+    return patch("httpx.post", side_effect=[MagicMock(json=lambda r=r: {"response": r}) for r in replies])
+
+
+@pytest.mark.parametrize("clue, setting, expected", [
+    ("Anna reads, chapter 2", "In the library", "In the library"),
+    ("Anna sat in the library", "In the library", ""),  # the clue is made up
+    ("Anna reads", "In the library at Pemberley", ""),  # the place is not in the text
+    ("", "In the library", ""),
+])
+def test_setting_must_be_based_on_the_text(cache, clue, setting, expected):
+    book = make_book(3, size=500)
+    with answers(json.dumps({"clue": clue, "setting": setting})):
+        assert SummaryService(LLMService(cache))._find_setting(book, 2, 9000) == expected
+
+
+def test_unknown_names_are_tried_again_then_left_out(cache):
+    names = NameChecker("There Anna met Bertha.")
+    service = SummaryService(LLMService(cache))
+    with answers("So Anna met Claude.", "So Anna met Berthe.") as post:
+        assert service._write("prompt", 100, names) == "So Anna met Bertha."
+        assert "Claude" in post.call_args.kwargs["json"]["prompt"]
+    with answers("So Anna met Claude.", "So Anna left. Then Claude came."):
+        assert service._write("another prompt", 100, names) == "So Anna left."
+
+
 def test_introduction_is_removed(cache):
     with patch("httpx.post", return_value=MagicMock(json=lambda: {"response": "Here is a summary:\n\nAnna left."})):
         assert LLMService(cache).generate("prompt", 100) == "Anna left."
@@ -138,7 +167,7 @@ def test_simultaneous_requests_share_work(cache, ollama):
     threads = [threading.Thread(target=welcome_back, args=(cache, make_book(3), 3)) for _ in range(4)]
     [t.start() for t in threads]
     [t.join() for t in threads]
-    assert ollama.call_count == 6
+    assert ollama.call_count == 7
 
 
 def test_api(cache, ollama):

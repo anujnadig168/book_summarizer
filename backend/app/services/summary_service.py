@@ -6,16 +6,20 @@ from typing import Dict, Iterator, List
 from app.services.bookmark_service import describe, scene_before
 from app.services.chapter_service import split_text
 from app.services.llm_service import LLMService
+from app.services.name_service import NameChecker, without_sentences_naming
 
 NOTES_TOKENS = 400
 STORY_TOKENS = 800
 SCENE_TOKENS = 500
+PLACE_TOKENS = 200
 # Room for the system prompt and instructions
 PROMPT_TOKENS = 350
 # Deliberately low (English averages about 4), so that chunks fit whatever the tokenizer.
 BYTES_PER_TOKEN = 3
 # With less than this read of a chapter, there is nothing to summarize yet.
 MIN_CHAPTER_CHARS = 400
+# Where a scene takes place is often only said when the chapter begins.
+CHAPTER_START_CHARS = 1500
 
 CHUNK_PROMPT = """Summarize this passage from "{title}" ({part}) in at most 150 words.
 Cover what happens, who is involved, and what changes for them. Write plain prose, past tense, no introduction.
@@ -50,7 +54,6 @@ SHORT_TASK = (
 
 SCENE_PROMPT = """This is the last part of "{title}" that a reader finished before putting the book down.
 Describe the scene at the very END of the text, to help them remember it:
-- "setting": where and when it takes place, in one short sentence.
 - "happening": what is going on and what was just said or done, in 2 or 3 sentences.
 - "people": the characters present in that last scene (at most 5), each with their name as written in the text and, in under 15 words, what they are doing or feeling.
 
@@ -60,7 +63,6 @@ TEXT:
 SCENE_SCHEMA = {
     "type": "object",
     "properties": {
-        "setting": {"type": "string"},
         "happening": {"type": "string"},
         "people": {
             "type": "array",
@@ -71,8 +73,26 @@ SCENE_SCHEMA = {
             },
         },
     },
-    "required": ["setting", "happening", "people"],
+    "required": ["happening", "people"],
 }
+
+# Asked separately, with the clue first. Otherwise small models name any place that is mentioned.
+PLACE_PROMPT = """This is from "{title}". Say where the scene at the very END of the text takes place.
+- "clue": copy a few exact words from the text (at most 12) that show where the characters are now. Being mentioned in conversation does not count.
+- "setting": one short phrase naming that place, such as "In the kitchen at the farm". Say when only if the text says so.
+
+{text}"""
+
+PLACE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "clue": {"type": "string", "maxLength": 200},
+        "setting": {"type": "string", "maxLength": 120},
+    },
+    "required": ["clue", "setting"],
+}
+
+UNKNOWN_NAMES = "\n\nDo not use these names, because they are not in the text above: {names}."
 
 
 class SummaryService:
@@ -98,9 +118,10 @@ class SummaryService:
             read.pop()
 
         notes = []
+        names = NameChecker(book["title"], book["author"])
         for index, chapter in enumerate(read, 1):
             yield {"type": "progress", "done": index - 1, "total": len(read)}
-            summary = self._once(book, self._summarize_chapter, book, chapter)
+            summary = self._once(book, self._summarize_chapter, book, chapter, names)
             notes.append(f"{chapter['title']}:\n{summary}")
             yield {"type": "chapter", "number": index, "title": chapter["title"], "summary": summary}
         yield {"type": "progress", "done": len(read), "total": len(read)}
@@ -115,6 +136,12 @@ class SummaryService:
     def _describe_scene(self, book: dict, number: int, offset: int) -> dict:
         text = split_text(scene_before(book, number, offset), self._max_bytes(SCENE_TOKENS))[-1]
         scene = self.llm.generate(SCENE_PROMPT.format(title=book["title"], text=text), SCENE_TOKENS, SCENE_SCHEMA)
+        names = NameChecker(book["title"], *(c["title"] + "\n" + c["text"] for c in book["chapters"][:number - 1]))
+        names.add(book["chapters"][number - 1]["title"] + "\n" + book["chapters"][number - 1]["text"][:offset])
+        happening, unknown = names.check(scene["happening"])
+        scene["happening"] = without_sentences_naming(unknown, happening)
+        for person in scene["people"]:
+            person["name"], person["note"] = names.check(person["name"])[0], names.check(person["note"])[0]
         # Models may add characters they know from elsewhere, which could be a spoiler.
         words = set(re.findall(r"\w+", text))
         scene["people"] = [
@@ -122,36 +149,64 @@ class SummaryService:
             if any(word in words for word in re.findall(r"\w+", person["name"]) if word[0].isupper() and len(word) > 1
                    and word not in {"Mr", "Mrs", "Miss", "Dr", "The", "Sir", "Lady"})
         ][:5]
-        return scene
+        return {"setting": self._find_setting(book, number, offset), **scene}
+
+    def _find_setting(self, book: dict, number: int, offset: int) -> str:
+        """Where the last scene takes place, or "" when the model cannot base it on the text"""
+        limit = self._max_bytes(PLACE_TOKENS)
+        chapter = book["chapters"][number - 1]["text"][:offset]
+        end = scene_before(book, number, offset)
+        text = f"TEXT:\n{split_text(end, limit)[-1]}"
+        if len(chapter) > len(end) + CHAPTER_START_CHARS:
+            start = split_text(chapter[:CHAPTER_START_CHARS], limit // 3)[0]
+            end = split_text(end, limit - limit // 3)[-1]
+            text = f"START OF THE CHAPTER:\n{start}\n\n[...]\n\nEND OF THE TEXT:\n{end}"
+        answer = self.llm.generate(PLACE_PROMPT.format(title=book["title"], text=text), PLACE_TOKENS, PLACE_SCHEMA)
+        # Only the start, because models copy too much and then get cut off at the maximum length.
+        clue = " ".join(_plain(answer["clue"]).split()[:8])
+        setting, unknown = NameChecker(text).check(answer["setting"].strip())
+        return setting if clue and clue in _plain(text) and not unknown else ""
 
     def _tell_story(self, book: dict, notes: List[str]) -> dict:
         text = self._condense(book, notes, STORY_TOKENS)
+        names = NameChecker(book["title"], book["author"], text)
 
         def tell(task: str) -> str:
             prompt = STORY_PROMPT.format(title=book["title"], author=book["author"], task=task, text=text)
-            return self.llm.generate(prompt, STORY_TOKENS)
+            return self._write(prompt, STORY_TOKENS, names)
 
         paragraphs = [paragraph.strip() for paragraph in tell(FULL_TASK).split("\n")]
         return {"short": tell(SHORT_TASK), "full": [paragraph for paragraph in paragraphs if paragraph]}
 
-    def _summarize_chapter(self, book: dict, chapter: dict) -> str:
-        passages = split_text(chapter["text"], self._max_bytes(NOTES_TOKENS))
-        notes = [
-            self.llm.generate(
-                CHUNK_PROMPT.format(
-                    title=book["title"],
-                    # Without the number of parts, which would change as the reader moves on.
-                    part=f"{chapter['title']}, part {number}",
-                    text=passage,
-                ),
-                NOTES_TOKENS,
+    def _write(self, prompt: str, tokens: int, names: NameChecker) -> str:
+        """Generate prose in which every name is known, trying a second time if one is not"""
+        answer, unknown = names.check(self.llm.generate(prompt, tokens))
+        if unknown:
+            retry = prompt + UNKNOWN_NAMES.format(names=", ".join(unknown[:5]))
+            answer, unknown = names.check(self.llm.generate(retry, tokens))
+        return without_sentences_naming(unknown, answer)
+
+    def _summarize_chapter(self, book: dict, chapter: dict, names: NameChecker) -> str:
+        """Summarize a chapter. The names must be those of the chapters before it, and get those of this one."""
+        names.add(chapter["title"])
+        notes = []
+        for number, passage in enumerate(split_text(chapter["text"], self._max_bytes(NOTES_TOKENS)), 1):
+            names.add(passage)
+            prompt = CHUNK_PROMPT.format(
+                title=book["title"],
+                # Without the number of parts, which would change as the reader moves on.
+                part=f"{chapter['title']}, part {number}",
+                text=passage,
             )
-            for number, passage in enumerate(passages, 1)
-        ]
+            notes.append(self._write(prompt, NOTES_TOKENS, names))
         if len(notes) == 1:
             return notes[0]
         text = self._condense(book, notes, NOTES_TOKENS)
-        return self.llm.generate(MERGE_PROMPT.format(title=book["title"], text=text), NOTES_TOKENS)
+        return self._merge(book, text)
+
+    def _merge(self, book: dict, text: str) -> str:
+        names = NameChecker(book["title"], text)
+        return self._write(MERGE_PROMPT.format(title=book["title"], text=text), NOTES_TOKENS, names)
 
     def _condense(self, book: dict, notes: List[str], answer_tokens: int) -> str:
         """Merge notes in groups until they fit in one prompt together.
@@ -163,10 +218,7 @@ class SummaryService:
             merged = []
             for group in self._full_groups(notes):
                 text = "\n\n".join(group)
-                merged.append(
-                    self.llm.generate(MERGE_PROMPT.format(title=book["title"], text=text), NOTES_TOKENS)
-                    if len(group) > 1 else text
-                )
+                merged.append(self._merge(book, text) if len(group) > 1 else text)
             if len(merged) == len(notes):
                 raise RuntimeError("LLM_NUM_CTX is too small to combine the summaries of this book")
             notes = merged
@@ -190,3 +242,8 @@ class SummaryService:
         if tokens < 500:
             raise RuntimeError("LLM_NUM_CTX must be at least 1600")
         return tokens * BYTES_PER_TOKEN
+
+
+def _plain(text: str) -> str:
+    """Only the words, to compare quotations whatever their punctuation"""
+    return " ".join(re.findall(r"\w+", text.lower()))

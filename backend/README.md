@@ -34,7 +34,9 @@ poetry run pytest
 1. `chapter_service.py` splits the book into chapters using the EPUB's table of contents, or headings in the plain text if there is no usable EPUB.
 2. `bookmark_service.py` finds the reader's place. Nothing after it is ever sent to the model.
 3. `summary_service.py` describes the last scene, summarizes each chapter in passages that fit the model's context, then tells the story so far from those summaries.
-4. Parsed books and all model answers are cached in `data/cache.db`. Changing the model or a prompt makes new answers; delete the file to clear everything.
+4. `name_service.py` checks the names in every answer against the text. Misspelled names are corrected. If a name is not in the text, the model is asked again, and sentences that still use it are left out.
+5. The setting of the last scene is only shown if the model can quote words from the text for it, and every name in it is in the text. This does not prove that the setting is right.
+6. Parsed books and all model answers are cached in `data/cache.db`. Changing the model or a prompt makes new answers; delete the file to clear everything.
 
 ## Choosing a Model
 

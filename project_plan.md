@@ -41,14 +41,17 @@ The API and the individual services are described in [backend/README.md](backend
 - Summaries by chapter, in passages that fit the model, with caching
 - Welcome back screen: last lines, last scene, and the story so far
 - Redesigned interface with search, a "Continue reading" shelf, phone layout and dark mode
+- Name check: misspelled names are corrected, and names that are not in the text are left out
+- Setting of the last scene based on a quotation from the text, or left out
 - Comparison of four local models, and the switch to `qwen3:4b-instruct`
 
 ### Phase 1: More accurate recaps (next)
 
 Later phases build on these results, so mistakes here would spread.
 
-- Check names against the book text, and correct or redo answers with names that do not appear
-- Check the setting of the last scene in the same way, since it can come from outside the text
+- Make sure long recaps finish instead of being cut off mid-sentence
+- Improve settings in books made of letters and diaries, such as *Dracula*
+- Reduce wrong claims about who did what
 - Keep a small set of known passages and facts, to measure changes to prompts and models
 
 ### Phase 2: First pass over the whole book
@@ -76,7 +79,7 @@ Later phases build on these results, so mistakes here would spread.
 
 ## Challenges & Considerations
 
-- **Accuracy**: small local models mix up names, places and relationships. Checking names and settings will not catch wrong claims about who did what.
+- **Accuracy**: small local models mix up names, places and relationships. The name check does not catch wrong claims about who did what, and a setting can be quoted from the text and still be wrong.
 - **Speed**: the first recap of a book takes over a minute, and longer further into the book.
 - **Memory**: the model must fit on a 6 GB GPU, and Ollama also uses 3 to 6 GB of system RAM during a recap.
 - **Book search**: Gutendex can be slow or time out. Results are saved for a day, but a new search can still fail.
