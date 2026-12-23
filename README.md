@@ -1,12 +1,12 @@
 # Book Summarization Web Application
 
-A web application that allows users to select books from open sources, specify a page number, and get an AI-generated summary of the book up to that page.
+A web application that allows users to select books from open sources, choose a chapter, and get an AI-generated summary of the book up to that chapter.
 
 ## Features
 
 - Browse and search for books from Project Gutenberg
 - View book details including author, language, and subjects
-- Generate AI-powered summaries up to a specified page
+- Generate AI-powered summaries up to a chosen chapter, with chapter detection and caching
 - Modern, responsive UI built with React
 
 ## Project Structure
@@ -25,7 +25,7 @@ personal_app/book_summarizer/
 
 - Python 3.11 or higher
 - Node.js and npm
-- OpenAI API Key
+- [Ollama](https://ollama.com) with a model pulled (`ollama pull llama2`)
 
 ### Backend Setup
 
@@ -45,7 +45,7 @@ personal_app/book_summarizer/
    cp .env.template .env
    ```
 
-4. Edit the `.env` file and add your OpenAI API key.
+4. Edit the `.env` file if your Ollama address or model differs.
 
 5. Start the backend server:
    ```
@@ -79,7 +79,7 @@ personal_app/book_summarizer/
 1. Open your browser and navigate to http://localhost:3000
 2. Browse the available books or search for a specific book
 3. Select a book to view its details
-4. Enter the page number up to which you want the book summarized
+4. Choose the last chapter you want included
 5. Click "Generate Summary" to get an AI-powered summary
 
 ## Testing
@@ -98,7 +98,7 @@ poetry run pytest
 
 - **Frontend**: React, React Router
 - **Backend**: Python, FastAPI, Poetry (as specified in project requirements)
-- **AI**: OpenAI API
+- **AI**: Ollama (local models)
 - **Data Source**: Project Gutenberg API
 - **Testing**: pytest (as specified in project requirements)
 

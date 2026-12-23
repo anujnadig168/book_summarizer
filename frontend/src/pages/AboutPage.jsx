@@ -15,13 +15,13 @@ const AboutPage = () => {
           <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-4">How It Works</h2>
           <p className="text-gray-700 mb-4">
             Our application leverages open-source book repositories and modern AI 
-            language models to provide concise summaries of books up to any page you specify.
+            language models to provide concise summaries of books up to any chapter you specify.
           </p>
           <ol className="list-decimal pl-5 space-y-2 mb-6">
             <li className="text-gray-700">Browse our collection of books from Project Gutenberg</li>
             <li className="text-gray-700">Select a book you're interested in</li>
-            <li className="text-gray-700">Specify up to which page you want the summary</li>
-            <li className="text-gray-700">Receive an AI-generated summary in seconds</li>
+            <li className="text-gray-700">Choose the last chapter you have read</li>
+            <li className="text-gray-700">Receive an AI-generated summary (the first one for a book can take a few minutes)</li>
           </ol>
           
           <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-4">Technologies</h2>
@@ -32,7 +32,7 @@ const AboutPage = () => {
             <li className="text-gray-700">React for the frontend</li>
             <li className="text-gray-700">Tailwind CSS for styling</li>
             <li className="text-gray-700">Python/FastAPI for the backend</li>
-            <li className="text-gray-700">OpenAI's language models for summarization</li>
+            <li className="text-gray-700">A local language model, run with Ollama, for summarization</li>
             <li className="text-gray-700">Project Gutenberg API for accessing books</li>
           </ul>
           
@@ -42,8 +42,8 @@ const AboutPage = () => {
           </p>
           <ul className="list-disc pl-5 space-y-2 mb-6">
             <li className="text-gray-700">Summaries are AI-generated and may not capture all nuances</li>
-            <li className="text-gray-700">Page numbers are approximate as they're based on character count estimates</li>
-            <li className="text-gray-700">Only books available in plain text format can be summarized</li>
+            <li className="text-gray-700">Chapters are detected automatically and may be wrong for unusually formatted books</li>
+            <li className="text-gray-700">Only books available as EPUB or plain text can be summarized</li>
             <li className="text-gray-700">This is a personal project and may have occasional downtime</li>
           </ul>
         </div>
