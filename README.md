@@ -6,7 +6,7 @@ Pick your book back up. Dogear is a web application that allows users to select 
 
 - Browse and search for books from Project Gutenberg
 - Find your place by typing a few words from the page, or by chapter or percentage
-- Get your "Previously on" recap: the last lines you read, the last scene and who was in it, and the story so far (short, full or by chapter)
+- Get your "Previously on" recap: the last lines you read, the last scene and who was in it, the story so far (short, full or by chapter), and who the main characters are and what they have done so far
 - Keep bookmarks in the browser to continue reading later
 - Modern, responsive UI built with React
 

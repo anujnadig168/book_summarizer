@@ -19,6 +19,12 @@ export const recapPath = (bookId, { chapter, offset }) =>
 export const placeLabel = ({ chapter_title: title, finished_chapter: finished, percent }) =>
   `${finished ? 'End of' : 'In'} ${title} · ${Math.round(percent)}%`;
 
+/** Where a character comes up, from the titles of all chapters that mention them */
+export const mentionedLabel = (titles) => {
+  const last = titles[titles.length - 1];
+  return titles.length > 1 ? `First mentioned in ${titles[0]}, last in ${last}` : `Only mentioned in ${last}`;
+};
+
 /** The end of a text, starting at a whole word */
 export const lastWords = (text, length) =>
   text.length <= length ? text : `…${text.slice(-length).replace(/^\S*\s+/, '')}`;

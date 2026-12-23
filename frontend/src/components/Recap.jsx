@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import bookApi from '../api/bookApi';
-import { placeLabel, shortTitle } from '../lib/format';
+import { mentionedLabel, placeLabel, shortTitle } from '../lib/format';
 import { saveToShelf } from '../lib/shelf';
 
-const EMPTY = { place: null, scene: null, progress: null, chapters: [], paragraphs: [], story: null };
+const EMPTY = { place: null, scene: null, progress: null, chapters: [], paragraphs: [], story: null, characters: [], done: null };
 
 const LENGTHS = [
   ['short', 'In short'],
@@ -14,12 +14,18 @@ const LENGTHS = [
 const addPart = (recap, { type, ...part }) => {
   if (type === 'chapter') return { ...recap, chapters: [...recap.chapters, part] };
   if (type === 'paragraphs') return { ...recap, paragraphs: [...recap.paragraphs, ...part.paragraphs] };
+  if (type === 'character') return { ...recap, characters: [...recap.characters, part] };
   return { ...recap, [type]: part };
 };
 
 const Loading = ({ label }) => (
   <div className="lines" role="status" aria-label={label}><i /><i /><i /></div>
 );
+
+const InChapter = ({ characters, number }) => {
+  const names = characters.filter(({ chapters }) => chapters.includes(number)).map(({ name }) => name);
+  return names.length > 0 && <p className="hint">Mentioned: {names.join(', ')}</p>;
+};
 
 const Recap = ({ book, chapter, offset, onChangePlace }) => {
   const [recap, setRecap] = useState(EMPTY);
@@ -38,7 +44,7 @@ const Recap = ({ book, chapter, offset, onChangePlace }) => {
           if (controller.signal.aborted) return;
           if (part.type === 'error') throw new Error(part.message);
           if (part.type === 'place') saveToShelf(book, part);
-          if (part.type === 'story') finished = true;
+          if (part.type === 'done') finished = true;
           setRecap((current) => addPart(current, part));
         }
         if (!finished) throw new Error('The connection was lost.');
@@ -52,7 +58,8 @@ const Recap = ({ book, chapter, offset, onChangePlace }) => {
     return () => controller.abort();
   }, [book, chapter, offset, attempt]);
 
-  const { place, scene, progress, chapters, paragraphs, story } = recap;
+  const { place, scene, progress, chapters, paragraphs, story, characters, done } = recap;
+  const chapterTitle = (number) => book.chapters[number - 1].title;
   const showProgress = !story && !error && progress;
 
   return (
@@ -134,10 +141,29 @@ const Recap = ({ book, chapter, offset, onChangePlace }) => {
                 <details key={number} open={index === 0}>
                   <summary>{title}</summary>
                   <p>{summary}</p>
+                  <InChapter characters={characters} number={number} />
                 </details>
               ))}
             </div>
           )}
+        </section>
+      )}
+
+      {story && (characters.length > 0 || (!done && !error)) && (
+        <section>
+          <details className="who">
+            <summary><h2>Who’s who</h2></summary>
+            <ul className="characters">
+              {characters.map(({ name, chapters: seen, about }) => (
+                <li key={name}>
+                  <h3>{name}</h3>
+                  <p className="hint">{mentionedLabel(seen.map(chapterTitle))}</p>
+                  {about && <p>{about}</p>}
+                </li>
+              ))}
+            </ul>
+            {!done && !error && <Loading label="Looking up the characters" />}
+          </details>
         </section>
       )}
     </div>

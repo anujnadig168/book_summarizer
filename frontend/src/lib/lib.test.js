@@ -1,4 +1,4 @@
-import { authorName, lastWords, placeLabel, prepareLabel, shortTitle, timeAgo } from './format';
+import { authorName, lastWords, mentionedLabel, placeLabel, prepareLabel, shortTitle, timeAgo } from './format';
 import { getShelf, removeFromShelf, saveToShelf } from './shelf';
 
 beforeEach(() => localStorage.clear());
@@ -42,6 +42,11 @@ test('place label', () => {
   const place = { chapter_title: 'Chapter 2', percent: 12.4 };
   expect(placeLabel({ ...place, finished_chapter: true })).toBe('End of Chapter 2 · 12%');
   expect(placeLabel({ ...place, finished_chapter: false })).toBe('In Chapter 2 · 12%');
+});
+
+test('where a character comes up', () => {
+  expect(mentionedLabel(['Chapter 1', 'Chapter 2', 'Chapter 9'])).toBe('First mentioned in Chapter 1, last in Chapter 9');
+  expect(mentionedLabel(['Chapter 3'])).toBe('Only mentioned in Chapter 3');
 });
 
 test('shelf keeps one bookmark per book, newest first', () => {

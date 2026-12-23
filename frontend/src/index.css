@@ -608,6 +608,34 @@ blockquote {
   color: var(--muted);
 }
 
+.characters {
+  display: grid;
+  gap: 20px;
+  margin: 18px 0;
+}
+
+.characters li {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.characters h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.characters .hint + p {
+  margin-top: 6px;
+}
+
+.who summary {
+  cursor: pointer;
+}
+
+.who summary h2 {
+  display: inline;
+}
+
 .lead {
   font-size: 1.125rem;
 }

@@ -153,7 +153,8 @@ def prepare_status(book_id: int):
 def welcome_back(book_id: int, request: WelcomeBackRequest, cache: Cache = Depends(get_cache)):
     """Remind the reader of the story up to their place.
 
-    Streams one JSON object per line as each part is ready: place, scene, progress, chapter, story or error.
+    Streams one JSON object per line as each part is ready: place, scene, progress, chapter,
+    paragraphs, story, character, done or error.
     """
     book = load_book(book_id, cache)
     try:

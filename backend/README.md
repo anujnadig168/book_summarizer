@@ -35,7 +35,7 @@ Run it before and after changing a prompt or the model. Results vary between run
 - `POST /api/books/{book_id}/locate`: Find a reader's place from `{"phrase": "..."}`, `{"percent": 25}` or `{"chapter": 3}`
 - `POST /api/books/{book_id}/prepare`: Start summarizing chapters in the background, for a reader with a bookmark in `{"chapter": 3}` or without one (`{}`)
 - `GET /api/books/{book_id}/prepare`: How far that is, as `{"state": "working", "done": 7, "total": 23}`. The state is `working`, `paused`, `battery`, `ready` or `idle`
-- `POST /api/books/{book_id}/welcome-back`: Remind a reader of the story up to `{"chapter": 3, "offset": 6101}`. Streams one JSON object per line: `place`, `scene`, `progress`, `chapter`, `paragraphs` (of the full story, as they are written), `story` or `error`
+- `POST /api/books/{book_id}/welcome-back`: Remind a reader of the story up to `{"chapter": 3, "offset": 6101}`. Streams one JSON object per line: `place`, `scene`, `progress`, `chapter`, `paragraphs` (of the full story, as they are written), `story`, `character` (one card each), and at the end `done` or `error`
 
 ## How Summaries Work
 
@@ -45,6 +45,23 @@ Run it before and after changing a prompt or the model. Results vary between run
 4. `name_service.py` checks the names in every answer against the text. Misspelled names are corrected. If a name is not in the text, the model is asked again, and sentences that still use it are left out.
 5. The setting of the last scene is only shown if the model can quote words from the text for it, and every name in it is in the text. This does not prove that the setting is right.
 6. Parsed books and all model answers are cached in `data/cache.db`. Changing the model or a prompt makes new answers; delete the file to clear everything.
+
+## Character Cards
+
+After the story, a recap describes up to 10 characters: who they are, and what part they have played up to the bookmark.
+
+1. `character_service.py` finds the names without the model, and works out which belong to one person ("Lizzy", "Miss Elizabeth", "Elizabeth Bennet"). A reference that could be to several people, like "Miss Bennet" in a family of sisters, is left out. A name is only as complete as what the reader has read.
+2. `card_service.py` asks the model which names are people rather than places, unless they have a title like "Mr.".
+3. The model writes two or three short sentences about each person, from the sentences that mention them in the book and in the chapter summaries.
+4. `relation_service.py` checks ties to other named people, because small models mix these up (Miss Bingley as "the sister of Mr. Darcy"), also when asked to check them. A tie needs a sentence in the book with both people and such a tie, and brothers and sisters must not have different surnames. If a claim fails, the model is asked again, and a sentence that still has it is left out.
+
+Known limits:
+
+- Only names and ties are checked. What someone did can be wrong, more so in books made of letters and diaries, and mistakes in chapter summaries carry over.
+- A correct tie is left out when the book never states it in one sentence.
+- A nickname that is not in the list in `character_service.py` counts as another person, and narrators who say "I" are counted too little.
+
+Each card takes about 1 to 3 seconds the first time on an RTX 2060. They are written again when the bookmark moves, because they describe how things stand there.
 
 ## Background Summaries
 

@@ -116,7 +116,7 @@ def test_makes_way_for_a_recap(cache, model, background):
     wait_until(lambda: model.prompts)
     with background.paused():
         model.open.set()
-        assert welcome_back(cache, book, 1)[-1]["type"] == "story"  # not blocked by the unfinished chapter
+        assert welcome_back(cache, book, 1)[-1]["type"] == "done"  # not blocked by the unfinished chapter
         time.sleep(0.05)
         assert set(model.chapters()) == {1}
     wait_until(lambda: background._job is None)
@@ -167,7 +167,7 @@ def test_api(cache, model, background):
         assert model.chapters() == [1, 2, 3, 4]
         assert client.get("/api/books/1/prepare").json() == {"state": "ready", "done": 4, "total": 4}
         reply = client.post("/api/books/1/welcome-back", json={"chapter": 3, "offset": 500})
-        assert json.loads(reply.text.splitlines()[-1])["type"] == "story"
+        assert json.loads(reply.text.splitlines()[-1])["type"] == "done"
         wait_until(lambda: background._job is None)
         assert model.chapters()[-2:] == [5, 6]
         assert background._recaps == 0

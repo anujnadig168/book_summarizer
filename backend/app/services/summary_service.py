@@ -4,6 +4,7 @@ from collections import defaultdict
 from typing import Dict, Iterator, List
 
 from app.services.bookmark_service import describe, scene_before
+from app.services.card_service import CardMaker
 from app.services.chapter_service import split_text
 from app.services.llm_service import LLMService
 from app.services.name_service import NameChecker, without_sentences_naming
@@ -134,15 +135,17 @@ class SummaryService:
 
         read = [dict(chapter) for chapter in book["chapters"][:number]]
         read[-1]["text"] = read[-1]["text"][:offset]
+        so_far = list(read)
         if len(read) > 1 and len(read[-1]["text"]) < MIN_CHAPTER_CHARS:
             read.pop()
 
-        notes = []
+        notes, summaries = [], []
         names = NameChecker(book["title"], book["author"])
         for index, chapter in enumerate(read, 1):
             yield {"type": "progress", "done": index - 1, "total": len(read)}
             summary = self._once(book, self._summarize_chapter, book, chapter, names)
             notes.append(f"{chapter['title']}:\n{summary}")
+            summaries.append(summary)
             yield {"type": "chapter", "number": index, "title": chapter["title"], "summary": summary}
         yield {"type": "progress", "done": len(read), "total": len(read)}
 
@@ -154,6 +157,12 @@ class SummaryService:
             story += paragraphs
             yield {"type": "paragraphs", "paragraphs": paragraphs}
         yield {"type": "story", "short": self._once(book, self._tell_short, book, story), "full": story}
+
+        maker = CardMaker(self.llm)
+        cards = maker.cards(book, so_far, summaries)
+        while card := self._once(book, next, cards, None):
+            yield {"type": "character", **card}
+        yield {"type": "done"}
 
     def summarize_chapters(self, book: dict, last: int) -> Iterator[int]:
         """Do the chapter summaries that a recap needs ahead of time. Yields how many are done."""

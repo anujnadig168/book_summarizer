@@ -43,11 +43,15 @@ def ollama():
         prompt_tokens = len((json["system"] + json["prompt"]).encode()) / 3
         assert prompt_tokens + options["num_predict"] <= options["num_ctx"]
         properties = json.get("format", {}).get("properties", {})
-        if "setting" in properties:
+        if "enum" in properties.get("people", {}).get("items", {}):
+            answer = dumps({"people": properties["people"]["items"]["enum"]})
+        elif "setting" in properties:
             answer = dumps({"clue": "Anna reads", "setting": "Home"})
         elif "people" in properties:
             people = [{"name": "Anna", "note": "reads"}, {"name": "Mrs. Spoiler", "note": "is not in the text"}]
             answer = dumps({"happening": "Reading", "people": people})
+        elif "Jog their memory" in json["prompt"]:
+            answer = "They read. They read more."
         elif "Retell" in json["prompt"]:
             answer = "One\n\nTwo\n"
         else:
@@ -66,10 +70,10 @@ def prompts(ollama):
 def test_parts_arrive_quickest_first(cache, ollama):
     events = welcome_back(cache, make_book(5), 2)
     assert [e["type"] for e in events] == [
-        "place", "scene", "progress", "chapter", "progress", "chapter", "progress", "paragraphs", "story",
+        "place", "scene", "progress", "chapter", "progress", "chapter", "progress", "paragraphs", "story", "done",
     ]
     assert [p["name"] for p in events[1]["people"]] == ["Anna"]  # not in the text, so possibly a spoiler
-    assert events[-1]["full"] == ["One", "Two"]
+    assert events[-2]["full"] == ["One", "Two"]
 
 
 def test_reading_on_only_pays_for_what_is_new(cache, ollama):
@@ -171,7 +175,7 @@ def test_story_parts():
 def test_story_is_told_in_parts(cache, ollama):
     events = welcome_back(cache, make_book(5), 5)
     assert [e["paragraphs"] for e in events if e["type"] == "paragraphs"] == [["One", "Two"]] * 2
-    assert events[-1]["full"] == ["One", "Two"] * 2
+    assert events[-2]["full"] == ["One", "Two"] * 2
     earlier, recent = [p for p in prompts(ollama) if "Retell" in p]
     assert "Chapter 2:" in earlier and "Chapter 3:" not in earlier
     assert "Chapter 5:" in recent and "Chapter 2:" not in recent and "last chapters they read" in recent
@@ -240,10 +244,22 @@ def test_api(cache, ollama):
         def stream(**body):
             reply = client.post("/api/books/1/welcome-back", json=body)
             return [json.loads(line) for line in reply.text.splitlines()]
-        assert stream(chapter=1, offset=100)[-1]["type"] == "story"
+        assert stream(chapter=1, offset=100)[-1]["type"] == "done"
         assert client.post("/api/books/1/welcome-back", json={"chapter": 1, "offset": 99999}).status_code == 400
         ollama.side_effect = httpx.ConnectError("down")
         last = stream(chapter=3, offset=100)[-1]
         assert last["type"] == "error" and "Could not reach Ollama" in last["message"]
     finally:
         app.dependency_overrides.clear()
+
+
+def test_characters_stop_at_the_bookmark(cache, ollama):
+    book = make_book(3)
+    book["chapters"][1]["text"] = "Then Mr. Hill met Anna in the old garden. " * 20 + "Then Mr. Hill died in his sleep at last."
+    book["chapters"][2]["text"] = "Then Anna Hill, the widow of Mr. Hill, wept for him. " * 20
+    offset = book["chapters"][1]["text"].index("Then Mr. Hill died")
+    cards = {e["name"]: e for e in welcome_back(cache, book, 2, offset) if e["type"] == "character"}
+    assert set(cards) == {"Anna", "Mr. Hill"}
+    assert cards["Mr. Hill"]["chapters"] == [2]
+    assert not any(word in json.dumps(cards) for word in ("died", "widow"))
+    assert not any(word in prompt for prompt in prompts(ollama) for word in ("died", "widow"))
