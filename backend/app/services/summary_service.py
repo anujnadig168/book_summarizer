@@ -16,6 +16,8 @@ PLACE_TOKENS = 200
 PROMPT_TOKENS = 350
 # Deliberately low (English averages about 4), so that chunks fit whatever the tokenizer.
 BYTES_PER_TOKEN = 3
+# Room for what came just before a passage, for its summary and its last words together
+BEFORE_BYTES = 1500
 # With less than this read of a chapter, there is nothing to summarize yet.
 MIN_CHAPTER_CHARS = 400
 # Where a scene takes place is often only said when the chapter begins.
@@ -26,9 +28,18 @@ MAX_EARLIER_PARTS = 4
 
 CHUNK_PROMPT = """Summarize this passage from "{title}" ({part}) in at most 150 words.
 Cover what happens, who is involved, and what changes for them. Write plain prose, past tense, no introduction.
-
+Be exact about who says and does what, and to whom. If the text does not make clear who it is, do not guess a name.
+{before}
 PASSAGE:
 {text}"""
+
+# Without it, small models guess who "he" or "I" is when a passage starts in the middle of a scene.
+BEFORE_PROMPT = """The passage continues a scene. Use what came just before only to tell who is who, and do not summarize it.
+
+JUST BEFORE:
+{summary}
+[...] {text}
+"""
 
 MERGE_PROMPT = """These are summaries of consecutive parts of "{title}", in order.
 Combine them into one summary of at most 200 words. Keep the names and the order of events.
@@ -209,13 +220,19 @@ class SummaryService:
     def _summarize_chapter(self, book: dict, chapter: dict, names: NameChecker) -> str:
         """Summarize a chapter. The names must be those of the chapters before it, and get those of this one."""
         names.add(chapter["title"])
-        notes = []
-        for number, passage in enumerate(split_text(chapter["text"], self._max_bytes(NOTES_TOKENS)), 1):
+        notes: List[str] = []
+        limit = self._max_bytes(NOTES_TOKENS)
+        before_bytes = min(BEFORE_BYTES, limit // 3)
+        passages = split_text(chapter["text"], limit - before_bytes)
+        for number, passage in enumerate(passages, 1):
             names.add(passage)
             prompt = CHUNK_PROMPT.format(
                 title=book["title"],
                 # Without the number of parts, which would change as the reader moves on.
                 part=f"{chapter['title']}, part {number}",
+                before=BEFORE_PROMPT.format(
+                    summary=_last(notes[-1], before_bytes * 2 // 3), text=_last(passages[number - 2], before_bytes // 3)
+                ) if notes else "",
                 text=passage,
             )
             notes.append(self._write(prompt, NOTES_TOKENS, names))
@@ -275,6 +292,13 @@ def _story_parts(notes: List[str]) -> List[List[str]]:
     while len(earlier) > size * MAX_EARLIER_PARTS:
         size *= 2
     return [earlier[start:start + size] for start in range(0, len(earlier), size)] + [recent]
+
+
+def _last(text: str, max_bytes: int) -> str:
+    """The end of a text, starting at a whole word"""
+    if len(text.encode()) <= max_bytes:
+        return text
+    return text.encode()[-max_bytes:].decode(errors="ignore").partition(" ")[2]
 
 
 def _plain(text: str) -> str:

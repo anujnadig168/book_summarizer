@@ -1,0 +1,58 @@
+{
+  "1342": {
+    "3": {
+      "right": ["Darcy.*(Elizabeth|her).*(tolerable|handsome enough)|Elizabeth.*Darcy.*(tolerable|handsome enough)"],
+      "wrong": ["(Jane|sister)(?!.*Elizabeth).*(tolerable|handsome enough)", "Bingley danc\\w+ .*Elizabeth twice"]
+    },
+    "6": {
+      "right": ["Darcy.*(eyes|admir|interest|attract)"],
+      "wrong": ["(she|Elizabeth) (will|would) be (his|a|Darcy’s) (\\w+ )?mother-in-law", "Darcy (is|was) in love with (her|Elizabeth)"]
+    },
+    "7": {
+      "right": ["Jane.*(ill|fever|cold)|(ill|fever|cold).*Jane", "Elizabeth.*walk"],
+      "wrong": ["Elizabeth (is|was|becomes|became|falls|fell) (ill|feverish|sick)", "Jane walks"]
+    },
+    "8": {
+      "right": ["(Miss Bingley|Hurst|sisters).*(petticoat|mock|critici|manners)"],
+      "wrong": ["Elizabeth and Jane (are|were) (ill|sick)", "Elizabeth (is|was) (ill|sick)"]
+    },
+    "19": {
+      "right": ["Collins.*(propos|marr)", "(Elizabeth|She).*(refus|reject|declin)|refusal|rejection"],
+      "wrong": ["Darcy.*(propos|marr|reject|refus)|(propos|marr|reject|refus).*Darcy", "Wickham|Bingley’s proposal"]
+    },
+    "20": {
+      "right": ["Mrs Bennet.*(insist|demand|angry|furious|upset|marry|never)", "Mr Bennet.*(refus|not force|never see|support|reject|calm)"],
+      "wrong": ["Darcy", "Elizabeth (accepts|agrees to marry)"]
+    },
+    "22": {
+      "right": ["Charlotte.*(accept|engage|agree|marr)"],
+      "wrong": ["Elizabeth (accepts|agrees to marry)", "Collins.*(propos|engage)\\w* to Elizabeth(?! earlier)", "Darcy"]
+    },
+    "34": {
+      "right": ["Darcy.*(propos|love|marr)", "(Elizabeth|She).*(refus|reject|declin)"],
+      "wrong": ["(Collins|Wickham|Fitzwilliam) (propos|declar)\\w*", "Elizabeth (accepts|agrees to marry)"]
+    },
+    "35": {
+      "right": ["Wickham.*(living|church|money|pounds|law)", "Wickham.*(elope|Georgiana|sister|Miss Darcy)"],
+      "wrong": ["Darcy (wrote|writes|asked|asks|applied) .*(seeking|for) (the|a) living", "Darcy.*(eloped?|elopement) with", "Wickham.*(eloped?|elopement) with (Lydia|Elizabeth|Jane)"]
+    },
+    "46": {
+      "right": ["Lydia.*Wickham"],
+      "wrong": ["(Jane|Elizabeth|Kitty) (has |had )?(eloped|run|ran|fled) (away )?with", "Lydia .*with (Denny|Forster|Darcy)"]
+    }
+  },
+  "345": {
+    "2": {
+      "right": ["(Harker|Jonathan|He|he).*(prison|trapped|captive)|prisoner"],
+      "wrong": ["(Harker|Jonathan) has no reflection", "Count (cuts|cut) himself"]
+    },
+    "3": {
+      "right": ["women", "Count.*(crawl|climb|wall)"],
+      "wrong": ["Harker (crawls|crawled) (down|face)", "(Mina|Lucy).*(kiss|bite|castle)", "women.*(Mina|Lucy)"]
+    },
+    "4": {
+      "right": ["three letters|letters"],
+      "wrong": ["(Mina|Lucy) (is|was) (in|at) the castle", "Harker (kills|killed) the Count"]
+    }
+  }
+}

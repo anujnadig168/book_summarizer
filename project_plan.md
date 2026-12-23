@@ -44,6 +44,8 @@ The API and the individual services are described in [backend/README.md](backend
 - Name check: misspelled names are corrected, and names that are not in the text are left out
 - Setting of the last scene based on a quotation from the text, or left out
 - Full recaps told in parts, so that they always reach the bookmark
+- Fewer mix-ups of who did what, by telling the model what came just before each passage
+- A set of known facts to measure changes to prompts and models (`backend/evals`)
 - Comparison of four local models, and the switch to `qwen3:4b-instruct`
 
 ### Phase 1: More accurate recaps (next)
@@ -51,8 +53,7 @@ The API and the individual services are described in [backend/README.md](backend
 Later phases build on these results, so mistakes here would spread.
 
 - Improve settings in books made of letters and diaries, such as *Dracula*
-- Reduce wrong claims about who did what
-- Keep a small set of known passages and facts, to measure changes to prompts and models
+- Reduce the wrong claims about who did what that remain, which are misreadings within a passage. Shorter passages and a second checking pass did not help, so this probably needs a better model
 
 ### Phase 2: First pass over the whole book
 

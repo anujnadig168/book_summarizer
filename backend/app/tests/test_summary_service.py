@@ -100,6 +100,18 @@ def test_long_chapter_is_read_completely(cache, ollama):
     assert {f"word{n}" for n in range(10_000)} <= set(" ".join(prompts(ollama)).split())
 
 
+def test_passages_come_with_what_was_just_before(cache, ollama):
+    book = make_book(2)
+    book["chapters"][1]["text"] = " ".join(f"word{n}" for n in range(3000))
+    welcome_back(cache, book, 2)
+    first_chapter, first, second, *_ = [p for p in prompts(ollama) if "PASSAGE:" in p]
+    assert "JUST BEFORE" not in first_chapter and "JUST BEFORE" not in first
+    before, passage = second.split("PASSAGE:")
+    last_word = first.split()[-1]
+    assert before.split()[-1] == last_word and last_word not in passage.split()
+    assert "summary 4" in before or "words words" in before
+
+
 def test_very_long_book_fits_and_reuses_merged_groups(cache, ollama):
     welcome_back(cache, make_book(100), 99)
     before = ollama.call_count
