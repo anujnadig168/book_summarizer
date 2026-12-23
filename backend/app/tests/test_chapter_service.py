@@ -77,6 +77,16 @@ def test_caption_before_heading_is_removed_from_title():
     assert titles(chapters) == ["CHAPTER I", "CHAPTER II", "CHAPTERIII"]
 
 
+def test_illustration_captions_are_left_out():
+    caption = '<div class="caption"><div>CAPTION</div><br/>CAPTION</div>'
+    chapters = chapters_from_epub(make_epub([
+        (f"CHAPTER {n}", f"Before {caption} after. {BODY}") for n in ("I", "II", "III")
+    ]))
+    assert len(chapters) == 3
+    assert not any("CAPTION" in c.text for c in chapters)
+    assert all("Before" in c.text and "after." in c.text for c in chapters)
+
+
 def test_unnumbered_stories_are_chapters():
     entries = [("Contents", "a list"), ("ARABY", BODY), ("EVELINE", BODY)]
     assert titles(chapters_from_epub(make_epub(entries))) == ["ARABY", "EVELINE"]

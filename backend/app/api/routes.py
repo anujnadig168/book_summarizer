@@ -1,37 +1,54 @@
+import json
+import logging
 from typing import List, Optional
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from app.services import bookmark_service
 from app.services.book_service import BookNotSupported, BookService
 from app.services.cache import Cache
 from app.services.llm_service import LLMService
 from app.services.summary_service import SummaryService
 
 router = APIRouter(prefix="/api")
+logger = logging.getLogger(__name__)
 
 
 class ChapterInfo(BaseModel):
     number: int
     title: str
+    percent: float = Field(description="How far into the book the chapter ends")
 
 
-class ChapterSummary(ChapterInfo):
-    summary: str
-
-
-class SummarizeRequest(BaseModel):
-    book_id: int
-    chapter: int = Field(ge=1, description="Last chapter to include, counted from 1")
-
-
-class SummaryResponse(BaseModel):
-    summary: str
-    book_title: str
+class BookInfo(BaseModel):
+    id: int
+    title: str
     author: str
+    chapters: List[ChapterInfo]
+
+
+class Place(BaseModel):
     chapter: int
-    chapters: List[ChapterSummary]
+    chapter_title: str
+    offset: int
+    finished_chapter: bool
+    percent: float
+    excerpt: str
+
+
+class LocateRequest(BaseModel):
+    """Exactly one of the fields says where the reader is"""
+    phrase: Optional[str] = Field(None, max_length=500)
+    percent: Optional[float] = Field(None, gt=0, le=100)
+    chapter: Optional[int] = Field(None, ge=1, description="Last finished chapter, counted from 1")
+
+
+class WelcomeBackRequest(BaseModel):
+    chapter: int = Field(ge=1)
+    offset: int = Field(ge=1, description="Characters read of that chapter")
 
 
 def get_cache() -> Cache:
@@ -51,48 +68,66 @@ def load_book(book_id: int, cache: Cache) -> dict:
         raise HTTPException(status_code=502, detail=f"Error downloading book: {e!r}")
 
 
-@router.get("/books")
-async def get_books(search: Optional[str] = None, page: int = Query(1, ge=1)):
-    """Get a list of books from Project Gutenberg"""
-    try:
-        return await BookService.get_books(search_query=search, page=page)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error fetching books: {str(e)}")
-
-
-@router.get("/books/{book_id}")
-async def get_book(book_id: int):
-    """Get details for a specific book"""
-    try:
-        return await BookService.get_book_by_id(book_id)
-    except Exception as e:
-        raise HTTPException(status_code=404, detail=f"Book not found: {str(e)}")
-
-
-# The endpoints below do slow blocking work. Being plain functions, they run in a
+# These endpoints do slow blocking work. Being plain functions, they run in a
 # worker thread and don't hold up other requests.
 
-@router.get("/books/{book_id}/chapters", response_model=List[ChapterInfo])
-def get_chapters(book_id: int, cache: Cache = Depends(get_cache)):
-    """List the chapters of a book"""
-    book = load_book(book_id, cache)
-    return [{"number": i, "title": chapter["title"]} for i, chapter in enumerate(book["chapters"], 1)]
-
-
-@router.post("/summarize", response_model=SummaryResponse)
-def summarize_book(request: SummarizeRequest, cache: Cache = Depends(get_cache)):
-    """Summarize a book up to and including a chapter"""
-    book = load_book(request.book_id, cache)
-    if request.chapter > len(book["chapters"]):
-        raise HTTPException(status_code=400, detail=f"This book has {len(book['chapters'])} chapters")
+@router.get("/books")
+def get_books(search: Optional[str] = None, page: int = Query(1, ge=1), cache: Cache = Depends(get_cache)):
+    """Get a list of books from Project Gutenberg"""
     try:
-        result = SummaryService(LLMService(cache)).summarize(book, request.chapter)
-    except RuntimeError as e:
-        raise HTTPException(status_code=502, detail=f"Error generating summary: {e}")
-    return SummaryResponse(
-        summary=result["summary"],
-        book_title=book["title"],
-        author=book["author"],
-        chapter=request.chapter,
-        chapters=result["chapters"],
-    )
+        return BookService.get_books(cache, search, page)
+    except httpx.HTTPError as e:
+        logger.warning("Catalogue request failed: %r", e)
+        raise HTTPException(status_code=502, detail="The library catalogue is not responding. Please try again in a minute.")
+
+
+@router.get("/books/{book_id}", response_model=BookInfo)
+def get_book(book_id: int, cache: Cache = Depends(get_cache)):
+    """Get a book and its chapters"""
+    book = load_book(book_id, cache)
+    chapters = [
+        {"number": number, "title": chapter["title"], "percent": bookmark_service.describe(book, number)["percent"]}
+        for number, chapter in enumerate(book["chapters"], 1)
+    ]
+    return {"id": book["id"], "title": book["title"], "author": book["author"], "chapters": chapters}
+
+
+@router.post("/books/{book_id}/locate", response_model=List[Place])
+def locate(book_id: int, request: LocateRequest, cache: Cache = Depends(get_cache)):
+    """Find the reader's place. A phrase can match several places, or none."""
+    if len(request.model_fields_set) != 1:
+        raise HTTPException(status_code=422, detail="Give either a phrase, a percentage or a chapter")
+    book = load_book(book_id, cache)
+    try:
+        if request.phrase is not None:
+            return bookmark_service.find_phrase(book, request.phrase)
+        if request.percent is not None:
+            return [bookmark_service.find_percent(book, request.percent)]
+        return [bookmark_service.describe(book, request.chapter)]
+    except bookmark_service.BadPlace as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/books/{book_id}/welcome-back")
+def welcome_back(book_id: int, request: WelcomeBackRequest, cache: Cache = Depends(get_cache)):
+    """Remind the reader of the story up to their place.
+
+    Streams one JSON object per line as each part is ready: place, scene, progress, chapter, story or error.
+    """
+    book = load_book(book_id, cache)
+    try:
+        bookmark_service.describe(book, request.chapter, request.offset)
+    except bookmark_service.BadPlace as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    def lines():
+        try:
+            for event in SummaryService(LLMService(cache)).welcome_back(book, request.chapter, request.offset):
+                yield json.dumps(event) + "\n"
+        except Exception as e:
+            # The response has already started, so an error status is no longer possible.
+            logger.exception("Welcome back failed for book %s", book_id)
+            message = str(e) if isinstance(e, RuntimeError) else "Something went wrong while preparing your recap"
+            yield json.dumps({"type": "error", "message": message}) + "\n"
+
+    return StreamingResponse(lines(), media_type="application/x-ndjson")

@@ -9,6 +9,8 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 
 # API settings
 API_PREFIX = "/api"
+# Where the frontend is served from, for CORS
+FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:3000")
 
 # Book source settings
 GUTENBERG_API_URL = "https://gutendex.com/books/"

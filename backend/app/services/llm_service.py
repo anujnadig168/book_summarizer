@@ -1,5 +1,7 @@
 import hashlib
 import json
+import re
+from typing import Any, Optional
 
 import httpx
 
@@ -19,7 +21,8 @@ class LLMService:
         self.cache = cache
         self.num_ctx = LLM_NUM_CTX
 
-    def generate(self, prompt: str, max_tokens: int) -> str:
+    def generate(self, prompt: str, max_tokens: int, schema: Optional[dict] = None) -> Any:
+        """Answer a prompt with text, or with parsed JSON when a JSON schema is given"""
         payload = {
             "model": LLM_MODEL,
             "system": SYSTEM_PROMPT,
@@ -27,6 +30,8 @@ class LLMService:
             "stream": False,
             "options": {"num_ctx": self.num_ctx, "num_predict": max_tokens, "temperature": 0.2},
         }
+        if schema:
+            payload["format"] = schema
         # Hashing the whole request means a new model, prompt or setting never gets old answers.
         key = "llm:" + hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
         cached = self.cache.get(key)
@@ -42,6 +47,14 @@ class LLMService:
             raise RuntimeError(f"Could not reach Ollama at {OLLAMA_HOST}. Is it running? ({e!r})") from e
 
         answer = response.json().get("response", "").strip()
+        if schema:
+            try:
+                answer = json.loads(answer)
+            except json.JSONDecodeError as e:
+                raise RuntimeError("The model returned an incomplete answer. Please try again.") from e
+        else:
+            # Small models like to announce their answer: "Here is a summary of the passage:"
+            answer = re.sub(r"\A(?:here(?:'s| is| are)|sure)\b[^\n]*:\s*\n+", "", answer, flags=re.IGNORECASE)
         if not answer:
             raise RuntimeError("Ollama returned an empty answer")
         self.cache.set(key, answer)

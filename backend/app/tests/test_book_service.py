@@ -1,10 +1,12 @@
-import asyncio
 from unittest.mock import MagicMock, patch
 
+import httpx
 import pytest
 
+from app.services import book_service
 from app.services.book_service import BookNotSupported, BookService
 from app.services.cache import Cache
+from app.services.chapter_service import PARSER_VERSION
 
 TEXT = "\n\n\n".join(f"CHAPTER {n}\n\n" + f"Story {n}. " * 100 for n in ("I", "II", "III"))
 
@@ -13,19 +15,19 @@ def response(json=None, content=b""):
     return MagicMock(json=MagicMock(return_value=json), content=content)
 
 
-@patch("httpx.AsyncClient.get")
-def test_get_books(mock_get):
-    mock_get.return_value = response({"count": 1, "results": [{"id": 1, "title": "Test Book"}]})
-    result = asyncio.run(BookService.get_books(search_query="test", page=2))
-    assert result["results"][0]["title"] == "Test Book"
-    assert mock_get.call_args.kwargs["params"] == {"search": "test", "page": 2}
+def test_catalogue_is_remembered_and_survives_an_outage(tmp_path, monkeypatch):
+    cache = Cache(str(tmp_path / "cache.db"))
+    with patch("httpx.get", return_value=response({"count": 1, "results": []})) as get:
+        first = BookService.get_books(cache, "Test", 2)
+        assert BookService.get_books(cache, " test ", 2) == first
+        assert get.call_count == 1
+        assert get.call_args.kwargs["params"] == {"search": "test", "page": 2}
 
-
-@patch("httpx.AsyncClient.get")
-def test_get_book_by_id(mock_get):
-    mock_get.return_value = response({"id": 1, "title": "Test Book"})
-    assert asyncio.run(BookService.get_book_by_id(1))["title"] == "Test Book"
-    mock_get.assert_called_once()
+    monkeypatch.setattr(book_service, "CATALOGUE_SECONDS", 0)
+    with patch("httpx.get", side_effect=httpx.ReadTimeout("slow")):
+        assert BookService.get_books(cache, "test", 2) == first
+        with pytest.raises(httpx.ReadTimeout):
+            BookService.get_books(cache, "other", 1)
 
 
 def test_book_is_downloaded_once_and_falls_back_to_text(tmp_path):
@@ -50,4 +52,4 @@ def test_book_without_text_is_rejected_and_not_cached(tmp_path):
     with patch("httpx.get", return_value=response({"title": "Audio", "formats": {"audio/mpeg": "http://x"}})):
         with pytest.raises(BookNotSupported):
             BookService.get_book_with_chapters(1, cache)
-    assert cache.get("book:1:1") is None
+    assert cache.get(f"book:{PARSER_VERSION}:1") is None

@@ -1,3 +1,4 @@
+import time
 from typing import Dict, List, Optional
 from zipfile import BadZipFile
 from xml.etree.ElementTree import ParseError
@@ -14,6 +15,9 @@ from app.services.chapter_service import (
 )
 
 
+CATALOGUE_SECONDS = 24 * 60 * 60
+
+
 class BookNotSupported(Exception):
     """The book has no text that can be summarized."""
 
@@ -22,25 +26,28 @@ class BookService:
     """Service for retrieving books from Project Gutenberg"""
 
     @staticmethod
-    async def get_books(search_query: Optional[str] = None, page: int = 1) -> Dict:
-        """Fetch a page of books from Project Gutenberg, optionally filtered by a search term"""
-        params = {"page": page}
-        if search_query:
-            params["search"] = search_query
+    def get_books(cache: Cache, search_query: Optional[str] = None, page: int = 1) -> Dict:
+        """Fetch a page of books from Project Gutenberg, optionally filtered by a search term
 
-        async with httpx.AsyncClient() as client:
-            response = await client.get(GUTENBERG_API_URL, params=params, timeout=10.0, follow_redirects=True)
-            response.raise_for_status()
-            return response.json()
+        The catalogue can take 20 seconds or more to search, so results are kept for a day.
+        """
+        search = (search_query or "").strip().lower()
+        key = f"catalogue:{page}:{search}"
+        known = cache.get(key)
+        if known and time.time() - known["at"] < CATALOGUE_SECONDS:
+            return known["books"]
 
-    @staticmethod
-    async def get_book_by_id(book_id: int) -> Dict:
-        """Fetch the details of a specific book"""
-        # Gutendex redirects unless the URL ends with a slash
-        async with httpx.AsyncClient() as client:
-            response = await client.get(f"{GUTENBERG_API_URL}{book_id}/", timeout=10.0, follow_redirects=True)
+        params = {"page": page, **({"search": search} if search else {})}
+        try:
+            response = httpx.get(GUTENBERG_API_URL, params=params, timeout=45.0, follow_redirects=True)
             response.raise_for_status()
-            return response.json()
+        except httpx.HTTPError:
+            if known:
+                return known["books"]  # old results beat none
+            raise
+        books = response.json()
+        cache.set(key, {"at": time.time(), "books": books})
+        return books
 
     @staticmethod
     def get_book_with_chapters(book_id: int, cache: Cache) -> Dict:
@@ -48,6 +55,7 @@ class BookService:
         key = f"book:{PARSER_VERSION}:{book_id}"
         book = cache.get(key)
         if book is None:
+            # Gutendex redirects unless the URL ends with a slash
             details = httpx.get(f"{GUTENBERG_API_URL}{book_id}/", timeout=30.0, follow_redirects=True)
             details.raise_for_status()
             data = details.json()

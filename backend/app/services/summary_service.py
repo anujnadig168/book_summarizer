@@ -1,44 +1,85 @@
+import re
 import threading
 from collections import defaultdict
-from typing import Dict, List
+from typing import Dict, Iterator, List
 
+from app.services.bookmark_service import describe, scene_before
 from app.services.chapter_service import split_text
 from app.services.llm_service import LLMService
 
 NOTES_TOKENS = 400
-RECAP_TOKENS = 700
+STORY_TOKENS = 800
+SCENE_TOKENS = 500
 # Room for the system prompt and instructions
 PROMPT_TOKENS = 350
 # Deliberately low (English averages about 4), so that chunks fit whatever the tokenizer.
 BYTES_PER_TOKEN = 3
+# With less than this read of a chapter, there is nothing to summarize yet.
+MIN_CHAPTER_CHARS = 400
 
-CHUNK_PROMPT = """Summarize this passage from "{title}" ({part}) in at most 200 words.
-Cover what happens, who is involved, and what changes for them.
+CHUNK_PROMPT = """Summarize this passage from "{title}" ({part}) in at most 150 words.
+Cover what happens, who is involved, and what changes for them. Write plain prose, past tense, no introduction.
 
 PASSAGE:
 {text}"""
 
 MERGE_PROMPT = """These are summaries of consecutive parts of "{title}", in order.
 Combine them into one summary of at most 200 words. Keep the names and the order of events.
+Write plain prose, past tense, no introduction.
 
 SUMMARIES:
 {text}"""
 
-RECAP_PROMPT = """These are summaries of "{title}" by {author}, in order, up to the point the reader has reached.
-Write a recap for the reader with exactly these headings:
-Key plot points:
-Themes:
-Character development:
+# Two plain requests, because small models lose the thread when writing long prose inside JSON.
+STORY_PROMPT = """A reader is returning to "{title}" by {author} after a few months and has forgotten the story.
+Below are summaries of everything they have read, in order.
+{task}
+Write plain prose in past tense. No title, no headings, no lists, no introduction.
 
 SUMMARIES:
 {text}"""
+
+FULL_TASK = (
+    "Retell the story so far in order, in 3 to 5 short paragraphs and at most 350 words, "
+    "saying who people are when they first come up."
+)
+SHORT_TASK = (
+    "In one paragraph of 3 or 4 sentences, tell them only what they need to continue: "
+    "the main people, the main conflict, and how things stand now."
+)
+
+SCENE_PROMPT = """This is the last part of "{title}" that a reader finished before putting the book down.
+Describe the scene at the very END of the text, to help them remember it:
+- "setting": where and when it takes place, in one short sentence.
+- "happening": what is going on and what was just said or done, in 2 or 3 sentences.
+- "people": the characters present in that last scene (at most 5), each with their name as written in the text and, in under 15 words, what they are doing or feeling.
+
+TEXT:
+{text}"""
+
+SCENE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "setting": {"type": "string"},
+        "happening": {"type": "string"},
+        "people": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"name": {"type": "string"}, "note": {"type": "string"}},
+                "required": ["name", "note"],
+            },
+        },
+    },
+    "required": ["setting", "happening", "people"],
+}
 
 
 class SummaryService:
-    """Summarizes a book up to a chapter: passages -> chapter summaries -> recap.
+    """Reminds a reader of a book up to their place: passages -> chapter summaries -> story so far.
 
-    Every step is an LLM call that is cached, so asking for a later chapter only pays for
-    what is new, and a request that fails halfway picks up where it stopped.
+    Every step is an LLM call that is cached, so reading on only costs what is new, and
+    work that was interrupted picks up where it stopped.
     """
 
     _locks: Dict[int, threading.Lock] = defaultdict(threading.Lock)
@@ -46,19 +87,52 @@ class SummaryService:
     def __init__(self, llm: LLMService):
         self.llm = llm
 
-    def summarize(self, book: dict, up_to_chapter: int) -> dict:
-        # One request per book at a time, so simultaneous readers share work instead of repeating it.
+    def welcome_back(self, book: dict, number: int, offset: int) -> Iterator[dict]:
+        """Yield the parts of the "welcome back" screen as they become ready, quickest first."""
+        yield {"type": "place", **describe(book, number, offset)}
+        yield {"type": "scene", **self._once(book, self._describe_scene, book, number, offset)}
+
+        read = [dict(chapter) for chapter in book["chapters"][:number]]
+        read[-1]["text"] = read[-1]["text"][:offset]
+        if len(read) > 1 and len(read[-1]["text"]) < MIN_CHAPTER_CHARS:
+            read.pop()
+
+        notes = []
+        for index, chapter in enumerate(read, 1):
+            yield {"type": "progress", "done": index - 1, "total": len(read)}
+            summary = self._once(book, self._summarize_chapter, book, chapter)
+            notes.append(f"{chapter['title']}:\n{summary}")
+            yield {"type": "chapter", "number": index, "title": chapter["title"], "summary": summary}
+        yield {"type": "progress", "done": len(read), "total": len(read)}
+        yield {"type": "story", **self._once(book, self._tell_story, book, notes)}
+
+    def _once(self, book: dict, step, *args):
+        # One step per book at a time, so simultaneous readers share work instead of repeating it.
+        # Not held between steps, because a reader who leaves would never release it.
         with self._locks[book["id"]]:
-            chapters = [
-                {"number": number, "title": chapter["title"], "summary": self._summarize_chapter(book, chapter)}
-                for number, chapter in enumerate(book["chapters"][:up_to_chapter], 1)
-            ]
-            notes = [f"{chapter['title']}:\n{chapter['summary']}" for chapter in chapters]
-            text = self._condense(book, notes, RECAP_TOKENS)
-            recap = self.llm.generate(
-                RECAP_PROMPT.format(title=book["title"], author=book["author"], text=text), RECAP_TOKENS
-            )
-        return {"summary": recap, "chapters": chapters}
+            return step(*args)
+
+    def _describe_scene(self, book: dict, number: int, offset: int) -> dict:
+        text = split_text(scene_before(book, number, offset), self._max_bytes(SCENE_TOKENS))[-1]
+        scene = self.llm.generate(SCENE_PROMPT.format(title=book["title"], text=text), SCENE_TOKENS, SCENE_SCHEMA)
+        # Models may add characters they know from elsewhere, which could be a spoiler.
+        words = set(re.findall(r"\w+", text))
+        scene["people"] = [
+            person for person in scene["people"]
+            if any(word in words for word in re.findall(r"\w+", person["name"]) if word[0].isupper() and len(word) > 1
+                   and word not in {"Mr", "Mrs", "Miss", "Dr", "The", "Sir", "Lady"})
+        ][:5]
+        return scene
+
+    def _tell_story(self, book: dict, notes: List[str]) -> dict:
+        text = self._condense(book, notes, STORY_TOKENS)
+
+        def tell(task: str) -> str:
+            prompt = STORY_PROMPT.format(title=book["title"], author=book["author"], task=task, text=text)
+            return self.llm.generate(prompt, STORY_TOKENS)
+
+        paragraphs = [paragraph.strip() for paragraph in tell(FULL_TASK).split("\n")]
+        return {"short": tell(SHORT_TASK), "full": [paragraph for paragraph in paragraphs if paragraph]}
 
     def _summarize_chapter(self, book: dict, chapter: dict) -> str:
         passages = split_text(chapter["text"], self._max_bytes(NOTES_TOKENS))
@@ -66,7 +140,8 @@ class SummaryService:
             self.llm.generate(
                 CHUNK_PROMPT.format(
                     title=book["title"],
-                    part=f"{chapter['title']}, part {number} of {len(passages)}",
+                    # Without the number of parts, which would change as the reader moves on.
+                    part=f"{chapter['title']}, part {number}",
                     text=passage,
                 ),
                 NOTES_TOKENS,

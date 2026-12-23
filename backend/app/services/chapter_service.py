@@ -14,7 +14,7 @@ from urllib.parse import unquote
 from xml.etree import ElementTree
 
 # Bump when chapter detection changes, so cached books are parsed again.
-PARSER_VERSION = 1
+PARSER_VERSION = 2
 
 FALLBACK_SECTION_CHARS = 20_000
 
@@ -258,14 +258,22 @@ class _TextExtractor(HTMLParser):
         self.length = 0
         self.ids: Dict[str, int] = {}
         self._skip_depth = 0
+        self._caption: Optional[List[str]] = None  # open tags of the caption being skipped
 
     def _add(self, text: str) -> None:
-        self.parts.append(text)
-        self.length += len(text)
+        if self._caption is None:
+            self.parts.append(text)
+            self.length += len(text)
 
     def handle_starttag(self, tag, attrs):
         if tag in self.SKIPPED:
             self._skip_depth += 1
+        if self._caption is not None:
+            if tag == self._caption[0]:
+                self._caption.append(tag)
+        elif tag == "figcaption" or "caption" in (dict(attrs).get("class") or "").split():
+            # Illustration captions would interrupt the story.
+            self._caption = [tag]
         if tag in self.BLOCKS:
             self._add("\n\n")
         elif tag == "br":
@@ -282,8 +290,17 @@ class _TextExtractor(HTMLParser):
         # XHTML allows <script/> and <title/>, which have no end tag to undo the skip.
         if tag not in self.SKIPPED:
             self.handle_starttag(tag, attrs)
+            if self._caption and self._caption[-1] == tag:
+                self._close_caption()
+
+    def _close_caption(self):
+        self._caption.pop()
+        if not self._caption:
+            self._caption = None
 
     def handle_endtag(self, tag):
+        if self._caption and self._caption[-1] == tag:
+            self._close_caption()
         if tag in self.SKIPPED:
             self._skip_depth = max(0, self._skip_depth - 1)
         elif tag in self.BLOCKS:
