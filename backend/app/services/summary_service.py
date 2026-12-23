@@ -1,11 +1,12 @@
 import re
 import threading
 from collections import defaultdict
-from typing import Dict, Iterator, List
+from typing import Callable, Dict, Iterator, List
 
 from app.services.bookmark_service import describe, scene_before
 from app.services.card_service import CardMaker
 from app.services.chapter_service import split_text
+from app.services.event_service import EventChecker, dance_proposals, unsupported_events
 from app.services.llm_service import LLMService
 from app.services.name_service import NameChecker, without_sentences_naming
 
@@ -113,6 +114,12 @@ PLACE_SCHEMA = {
     "required": ["clue", "setting"],
 }
 
+UNSUPPORTED_EVENTS = """
+
+Your last answer had claims that are not in the text above. Do not repeat them:
+{claims}"""
+DANCE_HINT = "\nIn this passage, asking for someone's hand means asking them to dance. It is not a marriage proposal."
+
 UNKNOWN_NAMES = "\n\nDo not use these names, because they are not in the text above: {names}."
 
 
@@ -216,22 +223,37 @@ class SummaryService:
         text = self._condense(book, notes, STORY_TOKENS)
         introduced = [name for name, _ in NameChecker(*before).names.most_common(10)]
         known = KNOWN_NAMES.format(names=", ".join(introduced)) if introduced else ""
+        events = EventChecker(text, *before)
         prompt = PART_PROMPT.format(title=book["title"], author=book["author"], task=task, known=known, text=text)
-        answer = self._write(prompt, STORY_TOKENS, NameChecker(book["title"], book["author"], text, *before))
+        answer = self._write(prompt, STORY_TOKENS, NameChecker(book["title"], book["author"], text, *before),
+                             lambda answer: unsupported_events(answer, events))
         return [paragraph.strip() for paragraph in answer.split("\n") if paragraph.strip()]
 
     def _tell_short(self, book: dict, story: List[str]) -> str:
         text = self._condense(book, story, STORY_TOKENS)
         prompt = SHORT_PROMPT.format(title=book["title"], author=book["author"], text=text)
-        return self._write(prompt, STORY_TOKENS, NameChecker(book["title"], book["author"], text))
+        return self._write(prompt, STORY_TOKENS, NameChecker(book["title"], book["author"], text),
+                           lambda answer: unsupported_events(answer, EventChecker(text)))
 
-    def _write(self, prompt: str, tokens: int, names: NameChecker) -> str:
-        """Generate prose in which every name is known, trying a second time if one is not"""
+    def _write(self, prompt: str, tokens: int, names: NameChecker, find_wrong: Callable[[str], Dict[str, str]] = lambda answer: {}, hint: str = "") -> str:
+        """Generate prose in which every name and big event is in the text, trying a second time if one is not.
+
+        find_wrong gives the sentences with an unsupported event, and what is wrong with each.
+        """
         answer, unknown = names.check(self.llm.generate(prompt, tokens))
-        if unknown:
-            retry = prompt + UNKNOWN_NAMES.format(names=", ".join(unknown[:5]))
+        wrong = find_wrong(answer)
+        if unknown or wrong:
+            retry = prompt
+            if unknown:
+                retry += UNKNOWN_NAMES.format(names=", ".join(unknown[:5]))
+            if wrong:
+                retry += UNSUPPORTED_EVENTS.format(claims="\n".join(f"- {claim}" for claim in wrong.values())) + hint
             answer, unknown = names.check(self.llm.generate(retry, tokens))
-        return without_sentences_naming(unknown, answer)
+            kept = answer
+            for sentence in find_wrong(answer):
+                kept = kept.replace(sentence, "")
+            answer = kept if kept.strip() else answer
+        return without_sentences_naming(unknown, re.sub(r"  +", " ", answer).strip())
 
     def _summarize_chapter(self, book: dict, chapter: dict, names: NameChecker) -> str:
         """Summarize a chapter. The names must be those of the chapters before it, and get those of this one."""
@@ -251,7 +273,9 @@ class SummaryService:
                 ) if notes else "",
                 text=passage,
             )
-            notes.append(self._write(prompt, NOTES_TOKENS, names))
+            notes.append(self._write(
+                prompt, NOTES_TOKENS, names, lambda answer, text=passage: dance_proposals(answer, text), DANCE_HINT
+            ))
         if len(notes) == 1:
             return notes[0]
         text = self._condense(book, notes, NOTES_TOKENS)
@@ -259,7 +283,8 @@ class SummaryService:
 
     def _merge(self, book: dict, text: str) -> str:
         names = NameChecker(book["title"], text)
-        return self._write(MERGE_PROMPT.format(title=book["title"], text=text), NOTES_TOKENS, names)
+        return self._write(MERGE_PROMPT.format(title=book["title"], text=text), NOTES_TOKENS, names,
+                           lambda answer: unsupported_events(answer, EventChecker(text)))
 
     def _condense(self, book: dict, notes: List[str], answer_tokens: int) -> str:
         """Merge notes in groups until they fit in one prompt together.

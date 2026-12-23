@@ -2,6 +2,7 @@ import re
 from typing import Iterator, List, Tuple
 
 from app.services.character_service import Character, Mention, find_characters
+from app.services.event_service import EventChecker, unsupported_events
 from app.services.llm_service import LLMService
 from app.services.name_service import NameChecker
 from app.services.relation_service import RelationChecker, sentences, without_birth_order
@@ -113,20 +114,22 @@ class CardMaker:
         prompt = ROLE_PROMPT.format(
             title=title, name=character.name, quotes="\n".join(quotes), notes="\n".join(notes) or "Nothing yet."
         )
-        answer, wrong = self._check(self.llm.generate(prompt, ROLE_TOKENS), character, names, relations)
+        events = EventChecker(*quotes, *notes)
+        answer, wrong = self._check(self.llm.generate(prompt, ROLE_TOKENS), character, names, relations, events)
         if wrong:
             claims = "\n".join(f"- {problem}" for problem in dict.fromkeys(wrong.values()))
             retry = self.llm.generate(prompt + UNSUPPORTED.format(claims=claims), ROLE_TOKENS)
-            answer, wrong = self._check(retry, character, names, relations)
+            answer, wrong = self._check(retry, character, names, relations, events)
         about = " ".join(sentence for sentence in sentences(answer) if sentence not in wrong).strip()
         # The sentence that said who "she" is may be gone.
         return re.sub(r"\A(?:He|She|They)\b", character.name, about)
 
     @staticmethod
-    def _check(answer: str, character: Character, names: NameChecker, relations: RelationChecker):
+    def _check(answer: str, character: Character, names: NameChecker, relations: RelationChecker,
+               events: EventChecker):
         """The answer with names corrected, and what is wrong with the sentences that the text does not support"""
         answer, unknown = names.check(without_birth_order(answer))
-        wrong = {}
+        wrong = unsupported_events(answer, events)
         for sentence in sentences(answer):
             problem = next((f'"{name}"' for name in unknown if name in sentence), "")
             if problem := problem or relations.problem(sentence, character):

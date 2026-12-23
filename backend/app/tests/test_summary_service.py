@@ -263,3 +263,14 @@ def test_characters_stop_at_the_bookmark(cache, ollama):
     assert cards["Mr. Hill"]["chapters"] == [2]
     assert not any(word in json.dumps(cards) for word in ("died", "widow"))
     assert not any(word in prompt for prompt in prompts(ollama) for word in ("died", "widow"))
+
+
+def test_unsupported_event_is_tried_again_then_left_out(cache):
+    service = SummaryService(LLMService(cache))
+    wrong = {"Anna died.": "a death"}
+    find = lambda answer: {sentence: problem for sentence, problem in wrong.items() if sentence in answer}  # noqa: E731
+    with patch.object(service.llm, "generate", side_effect=["Anna died. She read.", "She read."]) as generate:
+        assert service._write("Tell", 100, NameChecker("Anna"), find) == "She read."
+        assert "- a death" in generate.call_args.args[0]
+    with patch.object(service.llm, "generate", return_value="She read. Anna died. She slept."):
+        assert service._write("Tell", 100, NameChecker("Anna"), find) == "She read. She slept."

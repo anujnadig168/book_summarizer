@@ -43,6 +43,7 @@ The API and the individual services are described in [backend/README.md](backend
 - "Previously on" recap: last lines, last scene, and the story so far
 - Redesigned interface with search, a "Continue reading" shelf, phone layout and dark mode
 - Name check: misspelled names are corrected, and names that are not in the text are left out
+- Event check: proposals, marriages, deaths and the like are left out of the story when the chapter summaries do not have them
 - Setting of the last scene based on a quotation from the text, or left out
 - Full recaps told in parts, so that they always reach the bookmark
 - Fewer mix-ups of who did what, by telling the model what came just before each passage

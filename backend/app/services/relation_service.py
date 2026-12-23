@@ -69,9 +69,9 @@ class RelationChecker:
                 about_them = _IS_RE.search(sentence[:claim.start()]) or pattern is _CLAIM_RES[2]
                 if group is _SIBLINGS and about_them and self._different_families(character, claim["name"]):
                     return f'{character.name} is not the {claim["role"]} of {claim["name"]}'
-                other = _name_words(claim["name"])
+                other = name_words(claim["name"])
                 rest = sentence[:claim.start("name")] + sentence[claim.end("name"):]
-                people = (own | _name_words(rest)) - other
+                people = (own | name_words(rest)) - other
                 family = {self.surnames.get(word, word) for word in other}
                 if group is not _SIBLINGS and own & family:
                     people = set()  # Mrs. Westenra and Lucy Westenra are family, so the tie is enough.
@@ -94,7 +94,7 @@ class RelationChecker:
         return self.surnames.get(words[0], words[0] if words[0] in self.surnames.values() else None)
 
 
-def _name_words(text: str) -> set:
+def name_words(text: str) -> set:
     return {word for word in re.findall(r"\b[A-Z][\w-]+", text) if word not in _TITLES}
 
 

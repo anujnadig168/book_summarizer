@@ -43,8 +43,9 @@ Run it before and after changing a prompt or the model. Results vary between run
 2. `bookmark_service.py` finds the reader's place. Recaps are written only from the text before it.
 3. `summary_service.py` describes the last scene, summarizes each chapter in passages that fit the model's context, each with a reminder of what came just before so that the model knows who "he" or "she" is, then tells the story so far from those summaries. The story is told in up to five parts, and the last three chapters always get their own, so a recap reaches the bookmark. An answer that hits the model's length limit is asked for again, shorter.
 4. `name_service.py` checks the names in every answer against the text. Misspelled names are corrected. If a name is not in the text, the model is asked again, and sentences that still use it are left out.
-5. The setting of the last scene is only shown if the model can quote words from the text for it, and every name in it is in the text. This does not prove that the setting is right.
-6. Parsed books and all model answers are cached in `data/cache.db`. Changing the model or a prompt makes new answers; delete the file to clear everything.
+5. `event_service.py` checks claims that something decisive happened: a marriage proposal, an engagement, a marriage, a death, an elopement or a lie. Everything written from the chapter summaries (the story, the short version and the character cards) needs a word for the event close to the names in the claim. If there is none, the model is asked again, and sentences that still claim it are left out. Chapter summaries are only checked for one mistake, because novels often tell real events without a plain word for them: asking for someone's "hand" at a ball is about a dance, and once became an accepted marriage proposal.
+6. The setting of the last scene is only shown if the model can quote words from the text for it, and every name in it is in the text. This does not prove that the setting is right.
+7. Parsed books and all model answers are cached in `data/cache.db`. Changing the model or a prompt makes new answers; delete the file to clear everything.
 
 ## Character Cards
 
