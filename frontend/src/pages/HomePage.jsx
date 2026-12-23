@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import homepageBook from '../homepage_book.jpg';
 
 const HomePage = () => {
   return (
@@ -12,7 +13,7 @@ const HomePage = () => {
                 Summarize any book with AI
               </h1>
               <p style={{ fontSize: '1.125rem', marginBottom: '2rem', color: '#6b7280' }}>
-                Select books from our library, specify a page number, and get instant AI-generated summaries. 
+                Select books from our library, choose how far you have read, and get instant AI-generated summaries. 
                 Perfect for research, study, or when you need to quickly understand a book's content.
               </p>
               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
@@ -31,7 +32,7 @@ const HomePage = () => {
           <div style={{ padding: '1rem' }}>
             <div>
               <img 
-                src={ require('/home/anuj/book_summarizer/frontend/src/homepage_book.jpg') }
+                src={homepageBook}
                 width={450} height={450}
                 alt="book"
               />
