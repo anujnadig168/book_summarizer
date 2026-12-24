@@ -23,10 +23,11 @@ from app.services.summary_service import SummaryService
 FOLDER = os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "public", "demo")
 
 # Book id, and the chapters that have a recap from the end of the chapter
+# Only ones that were read and found good enough. The books are shown in this order.
 BOOKMARKS = {
-    11: [2, 4, 7, 9, 11],
+    1342: [5, 12, 20],
     36: [3, 9, 14, 19, 23],
-    1342: [5, 12, 20, 34, 46],
+    11: [7, 9, 11],
 }
 
 

@@ -1,0 +1,499 @@
+[
+ {
+  "type": "place",
+  "chapter": 20,
+  "chapter_title": "CHAPTER XX",
+  "offset": 9181,
+  "finished_chapter": true,
+  "percent": 29.3,
+  "excerpt": "My conduct may, I fear, be objectionable in having accepted my dismission from your daughter’s lips instead of your own; but we are all liable to error. I have certainly meant well through the whole affair. My object has been to secure an amiable companion for myself, with due consideration for the advantage of all your family; and if my manner has been at all reprehensible, I here beg leave to apologize.”"
+ },
+ {
+  "type": "scene",
+  "setting": "In the breakfast-room",
+  "happening": "Mrs. Bennet passionately demands Elizabeth accept Mr. Collins' marriage proposal, threatening to cut off all communication if she refuses. She expresses her distress and feels abandoned, while Mr. Collins formally withdraws his offer, apologizing for his manner and asserting his resignation with dignity.",
+  "people": [
+   {
+    "name": "Elizabeth",
+    "note": "Listens silently, then quietly leaves the room"
+   },
+   {
+    "name": "Mrs. Bennet",
+    "note": "Talks passionately, feels deeply disappointed and hurt"
+   },
+   {
+    "name": "Mr. Collins",
+    "note": "Withdraws offer, apologizes, claims resignation with polite formality"
+   },
+   {
+    "name": "Charlotte Lucas",
+    "note": "Enters, listens, pretends not to hear, stays by window"
+   },
+   {
+    "name": "Lydia",
+    "note": "Stands her ground, determined to hear all"
+   }
+  ]
+ },
+ {
+  "type": "progress",
+  "done": 0,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 1,
+  "title": "Chapter I",
+  "summary": "Mrs. Bennet asks Mr. Bennet if he has heard that Netherfield Park is let. He says no. She says Mrs. Long told her that a young man from the north, named Bingley, with four or five thousand a year, has taken it. He is to move in before Michaelmas. Mrs. Bennet says Bingley is single and must marry one of their daughters. She urges Mr. Bennet to visit him. He says he has no need to go, and jokes that she might go or send the girls. He says he will send a line to Bingley, favoring Lizzy. Mrs. Bennet objects, saying Lizzy is not better than others. Mr. Bennet says all daughters are silly, but Lizzy has more quickness. Mrs. Bennet complains of nerves, says he is unkind. He says he respects her nerves and hopes she will get over her discontent. He says he will visit any future young men of fortune. Mrs. Bennet believes marriage is the only purpose of life."
+ },
+ {
+  "type": "progress",
+  "done": 1,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 2,
+  "title": "CHAPTER II",
+  "summary": "Mr. Bennet visits Mr. Bingley and does not tell his wife until evening. He says to his second daughter, Elizabeth, “I hope Mr. Bingley will like it, Lizzy.” Mrs. Bennet replies resentfully, “We are not in a way to know what Mr. Bingley likes,” because they are not visiting. Elizabeth says they will meet at assemblies and Mrs. Long will introduce Mr. Bingley. Mrs. Bennet disapproves of Mrs. Long, calling her selfish and hypocritical. Mr. Bennet says he will introduce Mr. Bingley to his daughter, though Elizabeth objects, saying she does not know him. Mr. Bennet insists it is better to act now than let others do so. Mrs. Bennet scolds Kitty for coughing. Mr. Bennet says he is sick of Mr. Bingley, but his wife says she is glad he visited. She praises him and says she expected it. She tells the girls they will have a ball soon and Lydia says she will dance with Mr. Bingley. The girls wonder when Mr. Bingley will return the visit and decide when to invite him to dinner."
+ },
+ {
+  "type": "progress",
+  "done": 2,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 3,
+  "title": "CHAPTER III",
+  "summary": "Mrs. Bennet tells Mr. Bennet about the ball at Netherfield. She says Mr. Bingley danced with Jane twice and admired her, and with Elizabeth once. Mr. Bingley is lively and friendly, dancing with many women and speaking of hosting a ball at Netherfield. Mr. Darcy enters, is tall and handsome, and has ten thousand a year. He dances only twice, with Miss Hurst and Miss Bingley, and declines to dance with others. He speaks coldly to Elizabeth, saying she is “tolerable” but not handsome enough to tempt him, and that he is in no humour to be pleased by young ladies. Elizabeth feels disapproving of him and shares this with her friends. Mr. Bennet listens and is pleased by the evening’s success, especially Jane’s recognition. Mrs. Bennet praises Mr. Bingley as “excessively handsome” and compliments his sisters’ dresses, especially Mrs. Hurst’s lace. She is interrupted by Mr. Bennet, who protests against talking about finery. Mrs. Bennet then criticizes Mr. Darcy, calling him “most disagreeable, horrid,” “so high and so conceited,” and “not at all worth pleasing.” She says he is “not handsome enough to dance with” and that he “walked here, and he walked there, fancying himself so very great.” She says Elizabeth does not lose much by not suiting his fancy."
+ },
+ {
+  "type": "progress",
+  "done": 3,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 4,
+  "title": "CHAPTER IV",
+  "summary": "Jane praises Mr. Bingley for his good manners and charm, saying he is sensible, lively, and kind. Elizabeth agrees he is handsome and agreeable, but notes her sister is overly flattered. Jane says she was surprised by Mr. Bingley’s second dance request, but Elizabeth says it was natural—she believes he saw Jane as much prettier than others. Elizabeth observes that Mr. Bingley’s sisters are pleasing when spoken to, though proud and conceited. She thinks they are fine ladies with a fortune and good education, but believes they are proud and dismissive of others. Bingley likes the assembly and thinks everyone kind; Darcy finds the people dull and uninteresting, and thinks Miss Bennet smiles too much. Mrs. Hurst and her sister still like Miss Bennet and call her sweet."
+ },
+ {
+  "type": "progress",
+  "done": 4,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 5,
+  "title": "CHAPTER V",
+  "summary": "Mrs. Bennet says to Miss Lucas that she was Mr. Bingley’s first choice at the ball. Miss Lucas replies that Mr. Bingley liked his second choice better, Jane. Mrs. Bennet says she heard Mr. Robinson ask Bingley about the prettiest woman at the ball, and Bingley said the eldest Miss Bennet. Miss Lucas says she overheard Mr. Darcy say the eldest Miss Bennet is the prettiest. Jane says she saw Mr. Darcy speak to Mrs. Long, and that he seemed angry. Miss Lucas says Mr. Darcy rarely speaks unless to intimate acquaintances. Elizabeth says she would not dance with Mr. Darcy. Miss Lucas says pride is natural, especially for someone with fortune and family. Mary says pride is common and different from vanity. A young Lucas says if he were rich, he’d be proud and drink wine daily. Mrs. Bennet says she’d take away his bottle. The boy protests, and the argument ends with the visit."
+ },
+ {
+  "type": "progress",
+  "done": 5,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 6,
+  "title": "CHAPTER VI",
+  "summary": "At Sir William Lucas’s party, Elizabeth sings a song prompted by Miss Lucas, quoting “Keep your breath to cool your porridge.” Mr. Darcy observes her with attention, initially finding her unattractive but drawn by her intelligence and manner. Miss Lucas teases her about performing, and Elizabeth reluctantly agrees. Mary sings poorly, with a pedantic air, and is praised by the dancing guests. Elizabeth, easy and unaffected, is more pleasing. Mr. Darcy stands near, silent and disapproving of the dancing. Sir William praises dancing and asks Darcy if he dances at St. James’s. Darcy says he never does and dislikes London air. Elizabeth moves toward them; Darcy calls her “a very desirable partner” and offers her hand. She draws back, saying she has no intention of dancing. Sir William urges her, but she remains firm. Darcy, though surprised, accepts the offer. Miss Bingley approaches, asks about Darcy’s thoughts, and guesses he is considering society. Darcy says he admires Elizabeth Bennet, noting a lady’s imagination jumps quickly to love. Miss Bingley laughs and says she will consider it settled, joking about having a charming mother-in-law. Darcy listens calmly, unimpressed."
+ },
+ {
+  "type": "progress",
+  "done": 6,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 7,
+  "title": "CHAPTER VII",
+  "summary": "Mr. Bennet hears his daughters talking about officers and calls them \"silly.\" Catherine is disconcerted; Lydia remains indifferent and expresses admiration for Captain Carter. Mrs. Bennet defends her daughters, saying she once liked red coats and would not object to a colonel marrying one of her girls. Lydia learns from her aunt that Captain Carter and Colonel Forster visit Miss Watson less often. A note arrives for Jane from Miss Bingley, inviting her to dine with her and the officers. Jane is to go on horseback, but the horses are needed for the farm. It rains heavily, and Jane does not return. Elizabeth, concerned for Jane, decides to walk to Netherfield despite the mud and her mother’s objections. Catherine and Lydia join her. Lydia hopes to see Captain Carter before he leaves. Elizabeth walks alone to Netherfield, crossing fields, jumping over stiles and puddles, arriving weary and dirty. She is shown into the breakfast parlour where Mrs. Hurst and Miss Bingley are present. They are surprised by her appearance and seem to hold her in contempt. Mr. Darcy shows admiration for her complexion and doubt about her reason for coming. Mr. Hurst only thinks of breakfast. Elizabeth learns Jane is feverish and ill. Jane is glad to see her, but is too weak for much talk. After breakfast, the sisters arrive. Elizabeth likes them for their care of Jane. The apothecary advises Jane to rest and take draughts. Jane’s fever worsens. Elizabeth stays at Netherfield, refusing to leave. Miss Bingley offers her a carriage, but Jane’s concern makes her invite Elizabeth to stay. Elizabeth accepts and a servant is sent to Longbourn to inform the family and bring back clothes."
+ },
+ {
+  "type": "progress",
+  "done": 7,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 8,
+  "title": "CHAPTER VIII",
+  "summary": "At dinner, Elizabeth and Jane are questioned about their colds. Jane expresses grief, but Elizabeth feels dismissed. Miss Bingley and Mrs. Hurst criticize Elizabeth’s appearance and manners, calling her impertinent and untidy. Mr. Bingley defends her, noting her good looks and kindness. Miss Bingley remarks that Elizabeth’s walking in mud shows conceited independence. Mr. Darcy says her eyes are brighter from exercise and dismisses the criticism. After dinner, Elizabeth stays with Jane until she sleeps. In the drawing room, Miss Bingley praises Darcy’s library and recommends Derbyshire. Darcy says he wishes to buy Pemberley. Elizabeth listens, then joins the card game, observing the conversation. She notices the sisters’ judgment of women’s accomplishments and Darcy’s view of true accomplishment. She understands that their standards differ. Miss Bingley says Elizabeth undervalues her own worth to gain men’s favor, calling it a \"paltry device, a very mean art.\" Darcy agrees, saying all arts that bear \"affinity to cunning\" are despicable. Miss Bingley is not satisfied with his reply. Elizabeth returns to say Jane is worse and cannot be left. Bingley urges sending Mr. Jones for Jane; his sisters insist on an express for a physician, which Elizabeth refuses. Bingley is uncomfortable; his sisters feel miserable. They solace themselves with duets after supper. Bingley gives instructions to ensure full care for Jane and Elizabeth."
+ },
+ {
+  "type": "progress",
+  "done": 8,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 9,
+  "title": "CHAPTER IX",
+  "summary": "Elizabeth spends the night with her sick sister Jane. In the morning, she answers inquiries from Mr. Bingley and his sisters. Mrs. Bennet visits Netherfield, sees Jane is not seriously ill, and refuses to take her home. The apothecary agrees not to move her. Mrs. Bennet and the daughters go to breakfast with Miss Bingley. Bingley says he hopes Mrs. Bennet did not find Jane worse than expected. Miss Bingley says Jane will receive every attention. Mrs. Bennet praises the house and says the country is pleasanter than London. Darcy says country society has few varied people. Mrs. Bennet says there is much change in country life. She claims her family dines with 24 families. Elizabeth corrects her mother, saying Darcy meant there is less variety in country society. Mrs. Bennet says she does not like Darcy’s tone. Elizabeth says poetry can starve away weak affection. After a pause, Mrs. Bennet thanks Bingley and apologizes for troubling him. She orders her carriage. Lydia addresses Bingley directly, reminding him of his promise to give a ball at Netherfield. She says it would be \"the most shameful thing in the world\" if he does not keep it. Bingley replies he is \"perfectly ready\" and agrees to let Jane name the day. Lydia says it would be better to wait until Jane is well and adds that she will insist Colonel Forster give a ball too. Mrs. Bennet and her daughters leave. Elizabeth returns to Jane. Mr. Darcy does not join in criticizing Lydia, despite Miss Bingley’s jokes about fine eyes."
+ },
+ {
+  "type": "progress",
+  "done": 9,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 10,
+  "title": "CHAPTER X",
+  "summary": "The day passed as before. Elizabeth joins Mrs. Hurst and Miss Bingley in the drawing-room. Mr. Darcy writes a letter; Miss Bingley praises his handwriting, noting its length and care, but Darcy says he writes slowly and with study. She criticizes Charles’s careless style and Bingley’s boastful claim of leaving Netherfield, saying he would not act rashly. Elizabeth doubts Bingley’s sincerity and accuses Darcy of disdaining friendship. Bingley says he dislikes argument and asks the discussion to end. Darcy finishes his letter and asks for music. Miss Bingley plays a Scotch air and Darcy asks her to dance a reel. Elizabeth refuses, smiling that she would rather defy his plan to despise her taste. Miss Bingley tries to make Darcy dislike Elizabeth by suggesting marriage plans and criticizing her manners. Mrs. Hurst scolds them and takes Darcy’s arm, leaving Elizabeth alone. She laughs, says the walk is too narrow, and walks off, happy. Jane is recovering and plans to leave her room."
+ },
+ {
+  "type": "progress",
+  "done": 10,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 11,
+  "title": "CHAPTER XI",
+  "summary": "After dinner, Elizabeth goes to the drawing-room with Jane. There, Miss Bingley immediately turns to Darcy, who greets Miss Bennet politely. Bingley is warm and attentive, helping Jane move to a warmer side of the room and sitting beside her. Elizabeth watches with delight. Hurst suggests a card game, but Miss Bingley refuses, saying no one intends to play. She yawns, says reading is enjoyable, and criticizes the Netherfield ball, arguing that conversation should replace dancing. When asked about walking, Darcy says people walk either to discuss secrets or to appear well in motion; if it’s the first, he’d support it; if it’s the second, he’d admire her more. Miss Bingley is shocked and says they must punish Darcy. Elizabeth says they can tease him, but Miss Bingley doesn’t know how. Darcy says he is not proud, but has faults—especially a rigid temper and a tendency to hold grudges. Elizabeth says this is serious, and she cannot laugh at it. Darcy says every disposition has a natural defect that education cannot overcome, calling his own a tendency to hate everybody. Elizabeth replies that her fault is wilfully misunderstanding others. Darcy smiles. Miss Bingley, tired, asks for music. Louisa wakes Mr. Hurst. The pianoforte is opened. Darcy, after hesitation, is glad to have music, and begins to feel the danger of paying Elizabeth too much attention."
+ },
+ {
+  "type": "progress",
+  "done": 11,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 12,
+  "title": "CHAPTER XII",
+  "summary": "Elizabeth writes to her mother asking for a carriage to take them home that day. Mrs. Bennet replies that they cannot leave before Tuesday and adds that if Mr. Bingley and his sister press them to stay, she can spare them. Elizabeth is determined not to stay longer and urges Jane to borrow Mr. Bingley’s carriage. They decide to leave as planned. Miss Bingley expresses regret for suggesting the delay. Mr. Darcy is glad Elizabeth has left Netherfield; he avoids speaking to her, keeps to his book, and does not look at her. On Sunday, Miss Bingley becomes more civil to Elizabeth and affirms her affection for Jane, shaking hands with her. Elizabeth leaves with lively spirits. At home, Mrs. Bennet is displeased with their return, thinking it wrong and fearing Jane will catch cold. Mr. Bennet is glad to see them but the evening conversation is dull without Jane and Elizabeth. Mary studies thorough bass and human nature. Catherine and Lydia report that officers have dined with their uncle, a private was flogged, and it is hinted Colonel Forster is to be married."
+ },
+ {
+  "type": "progress",
+  "done": 12,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 13,
+  "title": "CHAPTER XIII",
+  "summary": "Mr. Bennet tells his wife he expects a visitor, not Mr. Bingley. Mrs. Bennet is excited, thinking it is Mr. Bingley, but Mr. Bennet corrects her: it is Mr. Collins. He has been ordained and is now a clergyman, writing to explain he hopes to be accepted into their household and to make amends for being next in the entail of Longbourn. Mrs. Bennet is initially hostile, especially to Mr. Collins, but his letter reduces her anger. Mr. Collins arrives on time, is polite, and compliments Mrs. Bennet on her daughters, saying he hopes they will be well matched. Mrs. Bennet agrees, saying the entail is a grievous matter, and is now less angry, preparing to receive him calmly. Mr. Collins praises the hall, dining-room, and furniture, saying he is prepared to admire the girls. He asks which daughter prepared the meal. Mrs. Bennet replies sharply that her daughters manage the kitchen well and are not responsible. She is not offended, but Mr. Collins apologizes for about a quarter of an hour. He continues to apologize in a softened tone. The girls smile at each other. Mr. Collins's admiration is directed at the house and its contents, which Mrs. Bennet finds mortifying because he treats them as his future property."
+ },
+ {
+  "type": "progress",
+  "done": 13,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 14,
+  "title": "CHAPTER XIV",
+  "summary": "During dinner, Mr. Bennet starts a conversation with Mr. Collins about Lady Catherine de Bourgh, praising her affability and kindness. Mr. Collins speaks eloquently, describing her as gracious, welcoming, and supportive of his life and ambitions. He says she approved of his sermons, invited him to dine at Rosings, and visited his parsonage, suggesting improvements to his home. Mrs. Bennet asks about Lady Catherine’s daughter, Miss de Bourgh. Mr. Collins describes her as beautiful, sickly, and amiable, often visiting him in her phaeton. Lydia interrupts, saying her uncle plans to dismiss Richard, and she will go to Meryton to learn more. Mr. Collins is offended, stops reading, and offers to play backgammon with Mr. Bennet instead. The ladies apologize, but Mr. Collins accepts the invitation and sits with Mr. Bennet to play."
+ },
+ {
+  "type": "progress",
+  "done": 14,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 15,
+  "title": "CHAPTER XV",
+  "summary": "Mr. Collins, seeking to atone for inheriting the Bennet estate, plans to marry one of the Bennet daughters. After seeing Miss Bennet, he chooses Elizabeth over Jane, after Mrs. Bennet hints Jane may be engaged. Mr. Collins attends a walk with Mr. Bennet, where they are joined by the daughters. The group walks to Meryton, meeting Mr. Denny and Mr. Wickham. Mr. Denny introduces Mr. Wickham, who appears charming and speaks pleasantly. As Bingley and Darcy approach, they greet the group, with Bingley noting he is on his way to Longbourn to see Miss Bennet. Darcy and Wickham exchange glances; Elizabeth sees both change colour. Mr. Wickham touches his hat, and Mr. Darcy returns the gesture. The group parts, with Mr. Denny and Mr. Wickham walking the ladies to Mr. Philips’s house, refusing to enter despite invitations. Mrs. Philips welcomes Jane and Elizabeth with politeness. She explains Mr. Wickham was brought by Mr. Denny from London and will have a lieutenant’s commission. She says she watched him walk past, and notes that officers are now “stupid, disagreeable.” She promises to have her husband invite Mr. Wickham to dinner if the Bennet girls come that evening. She assures a noisy lottery and hot supper. Elizabeth tells Jane about the glance between Mr. Darcy and Mr. Wickham, which Jane cannot explain. Mr. Collins praises Mrs. Philips’s manners, saying she is more elegant than Lady Catherine or her daughter, and that he has never seen such attention despite no prior acquaintance. He thanks her for including him in the invitation."
+ },
+ {
+  "type": "progress",
+  "done": 15,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 16,
+  "title": "CHAPTER XVI",
+  "summary": "Mr. Wickham enters the drawing-room and is noticed by the girls. Elizabeth finds him admirable and talks with him about the weather and Mr. Darcy’s presence at Netherfield, thinking him disagreeable. Wickham claims to have known Mr. Darcy since infancy and says Darcy’s father was a good man; he believes Darcy has disappointed his father’s memory. He speaks warmly of Meryton, showing gallantry. Mr. Collins plays whist with Mrs. Philips, who enjoys his stories and gives him coffee and muffins. Later, Wickham explains Darcy’s will was vague and Darcy claims to have forfeited a bequest due to Wickham’s extravagance. He says Darcy hates him, especially because of their childhood friendship. Elizabeth is shocked and thinks Darcy must be cruel. Wickham says Darcy’s pride makes him generous to equals but harms personal relationships, describing Miss Darcy as proud and now distant. Elizabeth wonders how Bingley can be friends with Darcy. Wickham says he doesn’t know Bingley. He tells Elizabeth Lady Catherine de Bourgh is Darcy’s aunt and may inherit a fortune and marry him. Elizabeth smiles, thinking of Miss Bingley’s vain affection. She suspects Mr. Collins is overly grateful to Lady Catherine, believing her arrogant and conceited. Wickham agrees, attributing her pride to rank and her nephew’s influence. They talk until supper ends. Mr. Wickham is well-liked; his manners are graceful. Elizabeth thinks of him all the way home. Lydia and Mr. Collins talk constantly about lottery tickets, fish, and supper, so Elizabeth does not mention Wickham."
+ },
+ {
+  "type": "progress",
+  "done": 16,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 17,
+  "title": "CHAPTER XVII",
+  "summary": "Elizabeth tells Jane about her conversation with Mr. Wickham. Jane is astonished and believes both Mr. Darcy and Mr. Wickham have been deceived. Jane thinks Mr. Darcy is unworthy of Mr. Bingley’s regard because he treated his father’s favorite poorly. Jane believes the situation is due to misrepresentation, not blame. Elizabeth thinks Mr. Bingley is more likely to be deceived than Mr. Wickham, and believes Mr. Wickham’s story is truthful. Jane worries Mr. Bingley would suffer if the affair became public. Mr. Bingley and his sisters arrive, invite the girls to the Netherfield ball, and leave quickly. The girls are delighted. Elizabeth asks Mr. Collins if he will attend. He says he has no objection and offers to dance with her and Jane. Elizabeth is surprised and feels humiliated. She accepts, but is not pleased by the idea of being chosen as a future wife. The family is restless due to rain, and the ball is their only hope for relief."
+ },
+ {
+  "type": "progress",
+  "done": 17,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 18,
+  "title": "CHAPTER XVIII",
+  "summary": "Elizabeth enters Netherfield and searches for Wickham among the officers, finding none. Mr. Denny confirms he is absent, suggesting he avoided Darcy. Elizabeth, ill-humoured, refuses to speak to Darcy when he approaches. She dances with Mr. Collins and an officer, discussing Wickham, whom Darcy briefly remarks on. Darcy asks if she thinks he is cautious about resentment, and she questions whether he allows prejudice. Miss Bingley claims Wickham is Darcy’s steward’s son and that he treated him badly; Elizabeth says she heard Wickham say this. Jane believes Wickham is honorable. Mr. Collins insists on introducing himself to Darcy, claiming it is his duty. Darcy responds with distant civility. At supper, Mrs. Bennet speaks loudly of Jane’s marriage, vexing Elizabeth. Darcy watches her, his expression shifting from contempt to gravity. Mr. Collins praises music and manners, stays close to Elizabeth, and praises Bingley. Darcy says nothing. Mrs. Bennet urges Bingley to visit Longbourn. Elizabeth is least valued by her mother."
+ },
+ {
+  "type": "progress",
+  "done": 18,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 19,
+  "title": "CHAPTER XIX",
+  "summary": "The next day at Longbourn, Mr. Collins declares his love to Elizabeth. He asks Mrs. Bennet for permission, who immediately agrees. Elizabeth blinks in surprise and tries to escape, but Mrs. Bennet insists she stay. Elizabeth sits down, embarrassed, and tries to hide her discomfort. Mr. Collins begins his speech, listing reasons for marrying: duty, happiness, and Lady Catherine’s advice. He says he chose Longbourn because he will inherit the estate from Elizabeth’s father. He offers no demand for money and says he will speak highly of Elizabeth to Lady Catherine. Elizabeth refuses politely, saying she is not one of those who accept second offers. She says she is not suited to him and wishes him happiness. Mr. Collins says he hopes to speak to her again, but she insists the matter is settled. Elizabeth replies to Mr. Collins’s speech with sharp clarity. She denies that her refusals are flattery, insisting she is sincere. She rejects his claim that she is an \"elegant female\" intending to torment him, calling him mistaken. She thanks him for his proposals but states accepting them is impossible. She withdraws silently, determined to tell her father if he continues to misunderstand her. Mr. Collins praises her as \"charming\" and says his proposals will succeed with her parents’ approval. Elizabeth does not reply, choosing instead to act."
+ },
+ {
+  "type": "progress",
+  "done": 19,
+  "total": 20
+ },
+ {
+  "type": "chapter",
+  "number": 20,
+  "title": "CHAPTER XX",
+  "summary": "Mrs. Bennet enters the breakfast room and announces to Mr. Collins that Elizabeth has refused his marriage proposal, blaming her headstrong nature. She insists Elizabeth must marry him, threatening to stop speaking to her if she refuses. Mr. Collins accepts the refusal without regret, thinking Elizabeth is foolish and unfit for him. He believes her refusal stems from bashfulness. Mrs. Bennet urges Elizabeth to accept, but Elizabeth remains firm. Charlotte arrives and is asked to help, but does not intervene. Mrs. Bennet then delivers a long, emotional speech to Mr. Collins, complaining of her suffering. Mr. Collins replies that they should be silent on the matter. He says he does not resent Elizabeth’s refusal, calling resignation to inevitable evils his duty. He claims his happiness might be less if she had accepted, implying that true resignation comes when a blessing is denied. He says he did not show disrespect by withdrawing his request without Mrs. Bennet’s support, apologizing for acting without her authority, and calls his conduct “objectionable” only in that he acted without her permission. He apologizes for any reprehensible manner. Elizabeth leaves quietly, Jane and Kitty follow, Lydia stays to hear."
+ },
+ {
+  "type": "progress",
+  "done": 20,
+  "total": 20
+ },
+ {
+  "type": "paragraphs",
+  "paragraphs": [
+   "Mr. Bennet visits Mr. Bingley and learns he is fond of Jane and Elizabeth. At the ball, Mr. Darcy arrives, speaks coldly to Elizabeth, calling her “tolerable,” and declines to dance. Mrs. Bennet disapproves of Darcy, calling him conceited and unattractive. Elizabeth finds him aloof and unkind. At a party, Elizabeth sings, impressing Mr. Darcy, who observes her intelligence. He offers to dance, but she refuses. Darcy, though surprised, accepts. Miss Bingley jokes about Darcy’s interest in Elizabeth, and Darcy calmly remarks on her quick imagination."
+  ]
+ },
+ {
+  "type": "paragraphs",
+  "paragraphs": [
+   "Elizabeth walks to Netherfield to see sick sister Jane, arriving weary and dirty. She is met by Miss Bingley and Mrs. Hurst, who criticize her appearance. Mr. Darcy admires her and defends her against their remarks. Jane recovers slightly, and Elizabeth stays with her. The sisters discuss society, manners, and values, with Darcy expressing disdain for cunning and showing a rigid temper. Elizabeth observes differences in their standards and grows aware of Darcy’s character. After a day at Netherfield, Elizabeth leaves, returning home to find her mother disapproving of their stay. News of officers’ visits and a possible marriage for Colonel Forster is shared."
+  ]
+ },
+ {
+  "type": "paragraphs",
+  "paragraphs": [
+   "Mr. Collins arrives and is polite, praising the house and the girls, but Mrs. Bennet finds his admiration mortifying. During dinner, he speaks warmly of Lady Catherine and her daughter, Miss de Bourgh. At Meryton, the group meets Mr. Wickham, who appears charming and claims to have known Mr. Darcy since childhood, saying Darcy has disappointed his father and hates him. Elizabeth is shocked by his story and thinks Darcy is cruel. She learns Wickham believes Darcy is proud and distant. Elizabeth talks with him about the weather and Darcy’s presence at Netherfield. Later, she shares the conversation with Jane, who thinks both Darcy and Wickham are deceived. The girls are invited to the Netherfield ball, and Elizabeth accepts Mr. Collins’s offer to dance with her and Jane, feeling humiliated."
+  ]
+ },
+ {
+  "type": "paragraphs",
+  "paragraphs": [
+   "Elizabeth visits Netherfield and searches for Wickham, finding him absent. Darcy avoids speaking to her, and when questioned about Wickham, he remains silent. Miss Bingley claims Wickham is Darcy’s steward’s son and treated him poorly, but Elizabeth doubts this, recalling Wickham’s words. Darcy watches Mrs. Bennet boast of Jane’s marriage, his expression shifting from contempt to gravity. Mr. Collins insists on speaking to Darcy, praising manners and music, and stays close to Elizabeth, while Darcy says nothing. At supper, Mrs. Bennet urges Bingley to visit Longbourn, and Elizabeth is least valued by her mother.",
+   "The next day, Mr. Collins declares his love to Elizabeth, asking Mrs. Bennet for permission. She agrees immediately. Elizabeth is embarrassed and tries to withdraw, but is made to stay. He lists reasons for marriage, including duty and Lady Catherine’s advice, claiming he chose Longbourn because of Elizabeth’s inheritance. Elizabeth refuses, calling herself unsuited to him and denying any flattery. She insists her refusal is sincere. After a sharp exchange, she withdraws silently, determined to speak to her father. Mrs. Bennet announces Elizabeth’s refusal, urging her to accept. Mr. Collins accepts without regret, calling her refusal foolish. He apologizes for acting without Mrs. Bennet’s support, saying resignation is his duty. Elizabeth leaves quietly, Jane and Kitty follow, Lydia stays to hear. Things stand with Elizabeth firm in her refusal, and the family tensions remain unresolved."
+  ]
+ },
+ {
+  "type": "story",
+  "short": "The main characters are Elizabeth Bennet, her sisters, Mr. Darcy, Mr. Bingley, Mr. Collins, and Miss Bingley. The central conflict is Elizabeth’s growing awareness of Darcy’s true character, challenged by Mr. Wickham’s claims that Darcy is cruel and proud, while Darcy remains silent and aloof, creating tension between them and the family. Elizabeth has firmly refused Mr. Collins’s proposal, standing firm in her judgment and pride, and the family remains divided, with Mrs. Bennet disapproving of Elizabeth and Darcy showing distant, guarded behavior.",
+  "full": [
+   "Mr. Bennet visits Mr. Bingley and learns he is fond of Jane and Elizabeth. At the ball, Mr. Darcy arrives, speaks coldly to Elizabeth, calling her “tolerable,” and declines to dance. Mrs. Bennet disapproves of Darcy, calling him conceited and unattractive. Elizabeth finds him aloof and unkind. At a party, Elizabeth sings, impressing Mr. Darcy, who observes her intelligence. He offers to dance, but she refuses. Darcy, though surprised, accepts. Miss Bingley jokes about Darcy’s interest in Elizabeth, and Darcy calmly remarks on her quick imagination.",
+   "Elizabeth walks to Netherfield to see sick sister Jane, arriving weary and dirty. She is met by Miss Bingley and Mrs. Hurst, who criticize her appearance. Mr. Darcy admires her and defends her against their remarks. Jane recovers slightly, and Elizabeth stays with her. The sisters discuss society, manners, and values, with Darcy expressing disdain for cunning and showing a rigid temper. Elizabeth observes differences in their standards and grows aware of Darcy’s character. After a day at Netherfield, Elizabeth leaves, returning home to find her mother disapproving of their stay. News of officers’ visits and a possible marriage for Colonel Forster is shared.",
+   "Mr. Collins arrives and is polite, praising the house and the girls, but Mrs. Bennet finds his admiration mortifying. During dinner, he speaks warmly of Lady Catherine and her daughter, Miss de Bourgh. At Meryton, the group meets Mr. Wickham, who appears charming and claims to have known Mr. Darcy since childhood, saying Darcy has disappointed his father and hates him. Elizabeth is shocked by his story and thinks Darcy is cruel. She learns Wickham believes Darcy is proud and distant. Elizabeth talks with him about the weather and Darcy’s presence at Netherfield. Later, she shares the conversation with Jane, who thinks both Darcy and Wickham are deceived. The girls are invited to the Netherfield ball, and Elizabeth accepts Mr. Collins’s offer to dance with her and Jane, feeling humiliated.",
+   "Elizabeth visits Netherfield and searches for Wickham, finding him absent. Darcy avoids speaking to her, and when questioned about Wickham, he remains silent. Miss Bingley claims Wickham is Darcy’s steward’s son and treated him poorly, but Elizabeth doubts this, recalling Wickham’s words. Darcy watches Mrs. Bennet boast of Jane’s marriage, his expression shifting from contempt to gravity. Mr. Collins insists on speaking to Darcy, praising manners and music, and stays close to Elizabeth, while Darcy says nothing. At supper, Mrs. Bennet urges Bingley to visit Longbourn, and Elizabeth is least valued by her mother.",
+   "The next day, Mr. Collins declares his love to Elizabeth, asking Mrs. Bennet for permission. She agrees immediately. Elizabeth is embarrassed and tries to withdraw, but is made to stay. He lists reasons for marriage, including duty and Lady Catherine’s advice, claiming he chose Longbourn because of Elizabeth’s inheritance. Elizabeth refuses, calling herself unsuited to him and denying any flattery. She insists her refusal is sincere. After a sharp exchange, she withdraws silently, determined to speak to her father. Mrs. Bennet announces Elizabeth’s refusal, urging her to accept. Mr. Collins accepts without regret, calling her refusal foolish. He apologizes for acting without Mrs. Bennet’s support, saying resignation is his duty. Elizabeth leaves quietly, Jane and Kitty follow, Lydia stays to hear. Things stand with Elizabeth firm in her refusal, and the family tensions remain unresolved."
+  ]
+ },
+ {
+  "type": "character",
+  "name": "Elizabeth Bennet",
+  "chapters": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "about": "Elizabeth Bennet is the daughter of Mr. and Mrs. Bennet. She is described as having more quickness than her sisters and is noted for her observations and judgments. She walks to Netherfield to see her sister Jane when Jane is ill, and she refuses to stay at Netherfield when Jane is worse. She is not pleased by Mr. Darcy’s coldness and later learns of his connection to Mr. Wickham."
+ },
+ {
+  "type": "character",
+  "name": "Mr. Darcy",
+  "chapters": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   15,
+   16,
+   17,
+   18
+  ],
+  "about": "Mr. Darcy is a gentleman with ten thousand a year, tall and handsome, and has a brother-in-law. He danced once with Mrs. Hurst and once with Miss Bingley, declined to dance with others, and once offered to dance with Elizabeth Bennet."
+ },
+ {
+  "type": "character",
+  "name": "Mr. Bingley",
+  "chapters": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   15,
+   16,
+   17,
+   18
+  ],
+  "about": "Mr. Bingley is a young man from the north with four or five thousand a year. He is single and has taken it to visit Longbourn, where he dances with the Bennet girls and invites them to a ball at Netherfield."
+ },
+ {
+  "type": "character",
+  "name": "Jane Bennet",
+  "chapters": [
+   1,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   15,
+   17,
+   18,
+   20
+  ],
+  "about": "Jane Bennet is the sister of Elizabeth Bennet. She is invited to dine with Miss Bingley. She becomes ill and is cared for by Elizabeth. She is attended to by Mr. Bingley and others."
+ },
+ {
+  "type": "character",
+  "name": "Mrs. Bennet",
+  "chapters": [
+   2,
+   3,
+   5,
+   7,
+   9,
+   10,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "about": "Mrs. Bennet is the wife of Mr. Bennet and mother of five daughters. She believes marriage is the only purpose of life and repeatedly asks her husband about Mr. Bingley, insisting he must marry one of her daughters."
+ },
+ {
+  "type": "character",
+  "name": "Mr. Collins",
+  "chapters": [
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "about": "Mr. Collins is a cousin of the Bennet family and inherits Longbourn. He attends a walk with the daughters, praises Mrs. Philips, and declares his love to Elizabeth, which she rejects."
+ },
+ {
+  "type": "character",
+  "name": "Miss Bingley",
+  "chapters": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   16,
+   18
+  ],
+  "about": "Miss Bingley criticizes Elizabeth’s manners and suggests marriage plans to make Darcy dislike her. She praises Darcy’s library and remarks on his handwriting."
+ },
+ {
+  "type": "character",
+  "name": "George Wickham",
+  "chapters": [
+   15,
+   16,
+   17,
+   18
+  ],
+  "about": "George Wickham is a young man who has returned from town with Mr. Denny and has accepted a commission in the corps. He is introduced as a pleasant man who speaks pleasantly and is noticed by the girls, and is described as having a lieutenant’s commission."
+ },
+ {
+  "type": "character",
+  "name": "Lady Catherine de Bourgh",
+  "chapters": [
+   2,
+   3,
+   7,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "about": "Lady Catherine de Bourgh is the widow of Sir Lewis de Bourgh and aunt to Mr. Darcy. She is described as having a patronage that led to a rectory being assigned to a clergyman."
+ },
+ {
+  "type": "character",
+  "name": "Mr. Bennet",
+  "chapters": [
+   1,
+   2,
+   3,
+   7,
+   13,
+   14,
+   15,
+   18,
+   20
+  ],
+  "about": "Mr. Bennet is the father of the Bennet daughters. He visited Mr. Bingley and said he would introduce him to his daughter. He heard his daughters talk about officers and called them \"silly.\""
+ },
+ {
+  "type": "done"
+ }
+]
