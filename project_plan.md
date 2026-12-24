@@ -78,10 +78,44 @@ Later phases build on these results, so mistakes here would spread.
 
 ### Phase 5: Questions about the book
 
-- Answer questions such as "Who is Mr. Collins again?" from passages before the bookmark
-- Find a place from a vague description, such as "the part where they dance at the ball"
-- Show the original passages behind a claim
-- Search by meaning with a small local embedding model, stored in the existing SQLite database
+A chat beside the recap, for questions such as "Who is Mr. Collins again?". The same search can find a place from a vague description, such as "the part where they dance at the ball".
+
+**Rules**
+
+- Summaries help to find the right place, but answers come from the text of the book. Summaries leave things out and can be wrong. Only very broad questions, such as "What has happened so far?", are answered from summaries.
+- Text after the bookmark is removed before searching, and so are summaries of chapters that are not finished.
+- Every answer shows the passages it is based on.
+- Every question that cannot be answered gets the same reply: "I can't find that in what you've read so far." Anything more specific, such as "not yet", could be a spoiler.
+
+**Preparing a book**
+
+- Split it into passages of a few paragraphs, each with its chapter and position.
+- Index the passages by word (SQLite full-text search) and by meaning (embeddings from a small local model). Index the chapter summaries by meaning when they are ready. The chat works without them until then.
+- Keep it all in SQLite. A long novel has around a thousand passages, so comparing a question with each of them should be quick enough without a vector database.
+
+**Answering a question**
+
+1. Make a follow-up question complete: "Why did he do that?" becomes "Why did Mr. Darcy leave the ball?".
+2. Search the summaries by meaning, to find likely chapters.
+3. Search the passages by word and by meaning, and merge the results. Passages from likely chapters rank higher.
+4. Answer in one of two ways. Code decides which, not the model:
+   - **One call**, for most questions: the model gets the best 6 to 8 passages, which can be from different chapters.
+   - **Gather, then combine**, when good matches are spread over many chapters, or the question is about a change or a longer period: one call for each of the 4 or 5 best chapters notes what helps to answer the question, with a quote, or "nothing". A last call combines the notes. The answer says which chapters it was pieced together from.
+5. Check in code that each quote is in the text before the bookmark, and drop notes whose quote is not. This shows that a quote is real, not that the model understood it or connected the notes correctly, which is why the reader sees the passages.
+
+The model does not get to keep searching until it is satisfied. A small one could wander off, and the wait would be unpredictable.
+
+**Steps**
+
+1. Search only. Write about 40 questions, each with the passages that answer it. About 10 need several chapters, and some are traps about later events. Compare four ways to search: passages by word, summaries by meaning, passages by meaning, and all of them combined. For questions that need several chapters, count whether all are found. Only keep the embeddings if they clearly help.
+2. Single questions, with the passages behind each answer
+3. Gather, then combine
+4. Follow-up questions and the chat panel
+
+**To find out**
+
+- Which embedding model to use, and whether it fits on a 6 GB GPU beside the current model, which takes about 3 GB
+- How long gathering and combining takes. The guess is about 20 seconds, for 5 or 6 calls of 3 to 4 seconds
 
 ## Challenges & Considerations
 
