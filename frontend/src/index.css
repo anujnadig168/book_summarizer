@@ -98,6 +98,17 @@ main > section + section {
 }
 
 /* Header and footer */
+.demo-banner {
+  background: var(--sunken);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.demo-banner .container {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
 .site-header {
   background: var(--surface);
   border-bottom: 1px solid var(--line);

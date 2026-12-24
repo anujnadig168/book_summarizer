@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import bookApi from '../api/bookApi';
+import { DEMO } from '../lib/demo';
 import { mentionedLabel, placeLabel, shortTitle } from '../lib/format';
 import { saveToShelf } from '../lib/shelf';
 
@@ -126,7 +127,7 @@ const Recap = ({ book, chapter, offset, onChangePlace }) => {
               </label>
               <progress id="progress" value={progress.done} max={progress.total + 1} />
               <p className="hint">
-                This takes a while the first time, and is quick after that.
+                {DEMO ? 'This takes a few minutes in the full app.' : 'This takes a while the first time, and is quick after that.'}
                 {length !== 'chapters' && ' Finished chapters are already under “By chapter”.'}
               </p>
             </div>

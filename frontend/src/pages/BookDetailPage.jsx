@@ -3,8 +3,10 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import bookApi, { errorMessage } from '../api/bookApi';
 import BookmarkPicker from '../components/BookmarkPicker';
 import Cover from '../components/Cover';
+import PlaceList from '../components/PlaceList';
 import PrepareStatus from '../components/PrepareStatus';
 import Recap from '../components/Recap';
+import { DEMO } from '../lib/demo';
 import { authorName, placeLabel, recapPath, shortTitle } from '../lib/format';
 import { getShelf } from '../lib/shelf';
 
@@ -45,6 +47,8 @@ const BookDetailPage = () => {
     if (book && !hasPlace) bookApi.prepare(book.id, savedChapter);
   }, [book, hasPlace, savedChapter]);
 
+  const openRecap = (place) => navigate(recapPath(bookId, place));
+
   if (error) {
     return (
       <div className="notice error" role="alert">
@@ -62,7 +66,7 @@ const BookDetailPage = () => {
           <h1>{book ? book.title : 'Opening book…'}</h1>
           {book && <p>{book.author}</p>}
           {book && <p className="hint">{book.chapters.length} chapters</p>}
-          {book && <PrepareStatus book={book} />}
+          {book && !DEMO && <PrepareStatus book={book} />}
         </div>
       </aside>
       <div>
@@ -84,7 +88,13 @@ const BookDetailPage = () => {
                 <Link to={recapPath(bookId, saved.place)}>Open its recap</Link>
               </p>
             )}
-            <BookmarkPicker book={book} onPick={(place) => navigate(recapPath(bookId, place))} />
+            {DEMO ? (
+              <section className="panel">
+                <h2>Where did you stop reading?</h2>
+                <p className="hint">In the full app you can type a few words from any page. The demo has these bookmarks.</p>
+                <PlaceList places={book.places} onPick={openRecap} />
+              </section>
+            ) : <BookmarkPicker book={book} onPick={openRecap} />}
           </>
         )}
       </div>

@@ -1,0 +1,354 @@
+{
+ "id": 1342,
+ "title": "Pride and Prejudice",
+ "author": "Austen, Jane",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Chapter I",
+   "percent": 0.7
+  },
+  {
+   "number": 2,
+   "title": "CHAPTER II",
+   "percent": 1.3
+  },
+  {
+   "number": 3,
+   "title": "CHAPTER III",
+   "percent": 2.7
+  },
+  {
+   "number": 4,
+   "title": "CHAPTER IV",
+   "percent": 3.5
+  },
+  {
+   "number": 5,
+   "title": "CHAPTER V",
+   "percent": 4.3
+  },
+  {
+   "number": 6,
+   "title": "CHAPTER VI",
+   "percent": 6.2
+  },
+  {
+   "number": 7,
+   "title": "CHAPTER VII",
+   "percent": 7.8
+  },
+  {
+   "number": 8,
+   "title": "CHAPTER VIII",
+   "percent": 9.5
+  },
+  {
+   "number": 9,
+   "title": "CHAPTER IX",
+   "percent": 10.9
+  },
+  {
+   "number": 10,
+   "title": "CHAPTER X",
+   "percent": 12.7
+  },
+  {
+   "number": 11,
+   "title": "CHAPTER XI",
+   "percent": 14.0
+  },
+  {
+   "number": 12,
+   "title": "CHAPTER XII",
+   "percent": 14.6
+  },
+  {
+   "number": 13,
+   "title": "CHAPTER XIII",
+   "percent": 15.9
+  },
+  {
+   "number": 14,
+   "title": "CHAPTER XIV",
+   "percent": 16.9
+  },
+  {
+   "number": 15,
+   "title": "CHAPTER XV",
+   "percent": 18.3
+  },
+  {
+   "number": 16,
+   "title": "CHAPTER XVI",
+   "percent": 21.1
+  },
+  {
+   "number": 17,
+   "title": "CHAPTER XVII",
+   "percent": 22.2
+  },
+  {
+   "number": 18,
+   "title": "CHAPTER XVIII",
+   "percent": 26.4
+  },
+  {
+   "number": 19,
+   "title": "CHAPTER XIX",
+   "percent": 28.0
+  },
+  {
+   "number": 20,
+   "title": "CHAPTER XX",
+   "percent": 29.3
+  },
+  {
+   "number": 21,
+   "title": "CHAPTER XXI",
+   "percent": 31.0
+  },
+  {
+   "number": 22,
+   "title": "CHAPTER XXII",
+   "percent": 32.4
+  },
+  {
+   "number": 23,
+   "title": "CHAPTER XXIII",
+   "percent": 33.8
+  },
+  {
+   "number": 24,
+   "title": "CHAPTER XXIV",
+   "percent": 35.4
+  },
+  {
+   "number": 25,
+   "title": "CHAPTER XXV",
+   "percent": 36.6
+  },
+  {
+   "number": 26,
+   "title": "CHAPTER XXVI",
+   "percent": 38.5
+  },
+  {
+   "number": 27,
+   "title": "CHAPTERXXVII",
+   "percent": 39.5
+  },
+  {
+   "number": 28,
+   "title": "CHAPTERXXVIII",
+   "percent": 40.8
+  },
+  {
+   "number": 29,
+   "title": "CHAPTER XXIX",
+   "percent": 42.8
+  },
+  {
+   "number": 30,
+   "title": "CHAPTER XXX",
+   "percent": 43.8
+  },
+  {
+   "number": 31,
+   "title": "CHAPTER XXXI",
+   "percent": 45.1
+  },
+  {
+   "number": 32,
+   "title": "CHAPTER XXXII",
+   "percent": 46.3
+  },
+  {
+   "number": 33,
+   "title": "CHAPTER XXXIII",
+   "percent": 47.8
+  },
+  {
+   "number": 34,
+   "title": "CHAPTER XXXIV",
+   "percent": 49.6
+  },
+  {
+   "number": 35,
+   "title": "CHAPTER XXXV",
+   "percent": 52.1
+  },
+  {
+   "number": 36,
+   "title": "CHAPTER XXXVI",
+   "percent": 53.8
+  },
+  {
+   "number": 37,
+   "title": "CHAPTER XXXVII",
+   "percent": 54.9
+  },
+  {
+   "number": 38,
+   "title": "CHAPTER XXXVIII",
+   "percent": 55.8
+  },
+  {
+   "number": 39,
+   "title": "CHAPTER XXXIX",
+   "percent": 57.1
+  },
+  {
+   "number": 40,
+   "title": "CHAPTER XL",
+   "percent": 58.4
+  },
+  {
+   "number": 41,
+   "title": "CHAPTER XLI",
+   "percent": 60.3
+  },
+  {
+   "number": 42,
+   "title": "CHAPTER XLII",
+   "percent": 61.9
+  },
+  {
+   "number": 43,
+   "title": "CHAPTER XLIII",
+   "percent": 65.9
+  },
+  {
+   "number": 44,
+   "title": "CHAPTER XLIV",
+   "percent": 67.8
+  },
+  {
+   "number": 45,
+   "title": "CHAPTER XLV",
+   "percent": 69.3
+  },
+  {
+   "number": 46,
+   "title": "Chapter XLVI",
+   "percent": 71.8
+  },
+  {
+   "number": 47,
+   "title": "CHAPTER XLVII",
+   "percent": 75.0
+  },
+  {
+   "number": 48,
+   "title": "CHAPTER XLVIII",
+   "percent": 76.9
+  },
+  {
+   "number": 49,
+   "title": "CHAPTER XLIX",
+   "percent": 78.7
+  },
+  {
+   "number": 50,
+   "title": "CHAPTER L",
+   "percent": 80.5
+  },
+  {
+   "number": 51,
+   "title": "CHAPTER LI",
+   "percent": 82.1
+  },
+  {
+   "number": 52,
+   "title": "CHAPTER LII",
+   "percent": 84.6
+  },
+  {
+   "number": 53,
+   "title": "CHAPTER LIII",
+   "percent": 86.9
+  },
+  {
+   "number": 54,
+   "title": "CHAPTER LIV",
+   "percent": 88.2
+  },
+  {
+   "number": 55,
+   "title": "CHAPTER LV",
+   "percent": 90.1
+  },
+  {
+   "number": 56,
+   "title": "CHAPTER LVI",
+   "percent": 92.3
+  },
+  {
+   "number": 57,
+   "title": "CHAPTER LVII",
+   "percent": 93.7
+  },
+  {
+   "number": 58,
+   "title": "CHAPTER LVIII",
+   "percent": 95.7
+  },
+  {
+   "number": 59,
+   "title": "CHAPTER LIX",
+   "percent": 97.7
+  },
+  {
+   "number": 60,
+   "title": "CHAPTER LX",
+   "percent": 99.0
+  },
+  {
+   "number": 61,
+   "title": "CHAPTER LXI",
+   "percent": 100.0
+  }
+ ],
+ "places": [
+  {
+   "chapter": 5,
+   "chapter_title": "CHAPTER V",
+   "offset": 5248,
+   "finished_chapter": true,
+   "percent": 4.3,
+   "excerpt": "Darcy,” cried a young Lucas, who came with his sisters, “I should not care how proud I was. I would keep a pack of foxhounds, and drink a bottle of wine every day.”\n\n“Then you would drink a great deal more than you ought,” said Mrs. Bennet; “and if I were to see you at it, I should take away your bottle directly.”\n\nThe boy protested that she should not; she continued to declare that she would; and the argument ended only with the visit."
+  },
+  {
+   "chapter": 12,
+   "chapter_title": "CHAPTER XII",
+   "offset": 3937,
+   "finished_chapter": true,
+   "percent": 14.6,
+   "excerpt": "Catherine and Lydia had information for them of a different sort. Much had been done, and much had been said in the regiment since the preceding Wednesday; several of the officers had dined lately with their uncle; a private had been flogged; and it had actually been hinted that Colonel Forster was going to be married."
+  },
+  {
+   "chapter": 20,
+   "chapter_title": "CHAPTER XX",
+   "offset": 9181,
+   "finished_chapter": true,
+   "percent": 29.3,
+   "excerpt": "My conduct may, I fear, be objectionable in having accepted my dismission from your daughter’s lips instead of your own; but we are all liable to error. I have certainly meant well through the whole affair. My object has been to secure an amiable companion for myself, with due consideration for the advantage of all your family; and if my manner has been at all reprehensible, I here beg leave to apologize.”"
+  },
+  {
+   "chapter": 34,
+   "chapter_title": "CHAPTER XXXIV",
+   "offset": 12005,
+   "finished_chapter": true,
+   "percent": 49.6,
+   "excerpt": "Wickham, his cruelty towards whom he had not attempted to deny, soon overcame the pity which the consideration of his attachment had for a moment excited.\n\nShe continued in very agitating reflections till the sound of Lady Catherine’s carriage made her feel how unequal she was to encounter Charlotte’s observation, and hurried her away to her room."
+  },
+  {
+   "chapter": 46,
+   "chapter_title": "Chapter XLVI",
+   "offset": 16927,
+   "finished_chapter": true,
+   "percent": 71.8,
+   "excerpt": "An hour, however, saw the whole completed; and Mr. Gardiner, meanwhile, having settled his account at the inn, nothing remained to be done but to go; and Elizabeth, after all the misery of the morning, found herself, in a shorter space of time than she could have supposed, seated in the carriage, and on the road to Longbourn."
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import bookApi, { errorMessage } from '../api/bookApi';
-import { lastWords, placeLabel } from '../lib/format';
+import PlaceList from './PlaceList';
 
 const WAYS = [
   ['phrase', 'A few words'],
@@ -108,17 +108,7 @@ const BookmarkPicker = ({ book, onPick }) => {
         {places?.length > 0 && (
           <>
             <p className="hint">{places.length === 1 ? 'Is this where you stopped?' : 'This appears more than once. Which one is it?'}</p>
-            <ul className="places">
-              {places.map((place) => (
-                <li key={`${place.chapter}-${place.offset}`}>
-                  <button type="button" onClick={() => onPick(place)}>
-                    <span className="place-label">{placeLabel(place)}</span>
-                    <q>{lastWords(place.excerpt, 220)}</q>
-                    <span className="place-action">Catch me up from here</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <PlaceList places={places} onPick={onPick} />
           </>
         )}
       </div>

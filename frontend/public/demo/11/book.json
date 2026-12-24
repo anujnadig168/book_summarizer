@@ -1,0 +1,109 @@
+{
+ "id": 11,
+ "title": "Alice's Adventures in Wonderland",
+ "author": "Carroll, Lewis",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "CHAPTER I. Down the Rabbit-Hole",
+   "percent": 7.9
+  },
+  {
+   "number": 2,
+   "title": "CHAPTER II. The Pool of Tears",
+   "percent": 15.5
+  },
+  {
+   "number": 3,
+   "title": "CHAPTER III. A Caucus-Race and a Long Tale",
+   "percent": 21.9
+  },
+  {
+   "number": 4,
+   "title": "CHAPTER IV. The Rabbit Sends in a Little Bill",
+   "percent": 31.6
+  },
+  {
+   "number": 5,
+   "title": "CHAPTER V. Advice from a Caterpillar",
+   "percent": 39.8
+  },
+  {
+   "number": 6,
+   "title": "CHAPTER VI. Pig and Pepper",
+   "percent": 49.5
+  },
+  {
+   "number": 7,
+   "title": "CHAPTER VII. A Mad Tea-Party",
+   "percent": 58.3
+  },
+  {
+   "number": 8,
+   "title": "CHAPTER VIII. The Queen’s Croquet-Ground",
+   "percent": 67.9
+  },
+  {
+   "number": 9,
+   "title": "CHAPTER IX. The Mock Turtle’s Story",
+   "percent": 76.7
+  },
+  {
+   "number": 10,
+   "title": "CHAPTER X. The Lobster Quadrille",
+   "percent": 84.7
+  },
+  {
+   "number": 11,
+   "title": "CHAPTER XI. Who Stole the Tarts?",
+   "percent": 91.9
+  },
+  {
+   "number": 12,
+   "title": "CHAPTER XII. Alice’s Evidence",
+   "percent": 100.0
+  }
+ ],
+ "places": [
+  {
+   "chapter": 2,
+   "chapter_title": "CHAPTER II. The Pool of Tears",
+   "offset": 10924,
+   "finished_chapter": true,
+   "percent": 15.5,
+   "excerpt": "It was high time to go, for the pool was getting quite crowded with the birds and animals that had fallen into it: there were a Duck and a Dodo, a Lory and an Eaglet, and several other curious creatures. Alice led the way, and the whole party swam to the shore."
+  },
+  {
+   "chapter": 4,
+   "chapter_title": "CHAPTER IV. The Rabbit Sends in a Little Bill",
+   "offset": 13881,
+   "finished_chapter": true,
+   "percent": 31.6,
+   "excerpt": "She stretched herself up on tiptoe, and peeped over the edge of the mushroom, and her eyes immediately met those of a large blue caterpillar, that was sitting on the top with its arms folded, quietly smoking a long hookah, and taking not the smallest notice of her or of anything else."
+  },
+  {
+   "chapter": 7,
+   "chapter_title": "CHAPTER VII. A Mad Tea-Party",
+   "offset": 12746,
+   "finished_chapter": true,
+   "percent": 58.3,
+   "excerpt": "“Now, I’ll manage better this time,” she said to herself, and began by taking the little golden key, and unlocking the door that led into the garden. Then she went to work nibbling at the mushroom (she had kept a piece of it in her pocket) till she was about a foot high: then she walked down the little passage: and then—she found herself at last in the beautiful garden, among the bright flower-beds and the cool fountains."
+  },
+  {
+   "chapter": 9,
+   "chapter_title": "CHAPTER IX. The Mock Turtle’s Story",
+   "offset": 12686,
+   "finished_chapter": true,
+   "percent": 76.7,
+   "excerpt": "the Gryphon remarked: “because they lessen from day to day.” \n\nThis was quite a new idea to Alice, and she thought it over a little before she made her next remark. “Then the eleventh day must have been a holiday?” \n\n“Of course it was,” said the Mock Turtle. \n\n“And how did you manage on the twelfth?” Alice went on eagerly. \n\n“That’s enough about lessons,” the Gryphon interrupted in a very decided tone: “tell her something about the games now.”"
+  },
+  {
+   "chapter": 11,
+   "chapter_title": "CHAPTER XI. Who Stole the Tarts?",
+   "offset": 10425,
+   "finished_chapter": true,
+   "percent": 91.9,
+   "excerpt": "And he added in an undertone to the Queen, “Really, my dear, you must cross-examine the next witness. It quite makes my forehead ache!” \n\nAlice watched the White Rabbit as he fumbled over the list, feeling very curious to see what the next witness would be like, “—for they haven’t got much evidence yet,” she said to herself. Imagine her surprise, when the White Rabbit read out, at the top of his shrill little voice, the name “Alice!”"
+  }
+ ]
+}

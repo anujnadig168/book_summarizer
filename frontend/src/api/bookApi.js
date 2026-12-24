@@ -1,4 +1,6 @@
 import axios from 'axios';
+import { DEMO } from '../lib/demo';
+import demoApi from './demoApi';
 
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
@@ -7,7 +9,7 @@ export const errorMessage = (error, fallback) => {
   const detail = error.response?.data?.detail;
   if (typeof detail === 'string') return detail;
   if (error.code === 'ERR_NETWORK') return 'Cannot reach the book server. Is the backend running?';
-  return fallback;
+  return DEMO ? error.message : fallback;
 };
 
 /** Yields one parsed object per line of a streamed response. */
@@ -26,7 +28,7 @@ export async function* readLines(stream) {
   if (buffer.trim()) yield JSON.parse(buffer);
 }
 
-const bookApi = {
+const serverApi = {
   getBooks: async (search = '', page = 1, signal) =>
     (await axios.get(`${API_URL}/api/books`, { params: { search, page }, signal })).data,
 
@@ -58,4 +60,4 @@ const bookApi = {
   },
 };
 
-export default bookApi;
+export default DEMO ? demoApi : serverApi;

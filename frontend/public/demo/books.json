@@ -1,0 +1,20 @@
+[
+ {
+  "id": 11,
+  "title": "Alice's Adventures in Wonderland",
+  "authors": [
+   {
+    "name": "Carroll, Lewis"
+   }
+  ]
+ },
+ {
+  "id": 36,
+  "title": "The war of the worlds",
+  "authors": [
+   {
+    "name": "Wells, H. G. (Herbert George)"
+   }
+  ]
+ }
+]

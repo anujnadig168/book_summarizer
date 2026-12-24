@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { DEMO } from '../lib/demo';
 
 const AboutPage = () => {
   useEffect(() => {
@@ -29,6 +30,7 @@ const AboutPage = () => {
 
       <h2>Good to know</h2>
       <ul>
+        {DEMO && <li>This is a demo with a few recaps that were made ahead of time. The rest of this list is about the full app.</li>}
         <li>Recaps are written by a language model running on your own computer with Ollama. It can mix up names or events.</li>
         <li>The first recap of a book takes a while. Finished chapters are saved, so later ones are much quicker.</li>
         <li>Chapters are detected automatically and can be off in unusually formatted books.</li>

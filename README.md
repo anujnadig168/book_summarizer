@@ -2,6 +2,8 @@
 
 Pick your book back up. Dogear is a web application that allows users to select books from open sources, show where their bookmark is, and get an AI-generated reminder of the story up to that point, without spoilers.
 
+**[Try the demo](https://anujnadig168.github.io/book_summarizer/)** in your browser, with nothing to install. It has recaps of a few books that the app made ahead of time. To use any book and any page, [run it on your computer](#setup-and-installation).
+
 ## Features
 
 - Browse and search for books from Project Gutenberg
@@ -83,6 +85,18 @@ personal_app/book_summarizer/
 3. Select a book to view its details
 4. Type a few words from the page you stopped at, or pick a chapter or percentage
 5. Confirm your place to get your "Previously on" recap. The first one for a book takes a while; finished chapters are saved
+
+## Online Demo
+
+The demo is the same website without a backend. Its recaps are files in `frontend/public/demo`, made by the real app and model. Every push to `main` that changes the frontend tests it and puts it on GitHub Pages.
+
+- To choose other books or bookmarks, change `BOOKMARKS` in `backend/demo/export.py`, and run this from the backend directory:
+  ```
+  poetry run python -m demo.export
+  ```
+- To build the demo, run `npm run build:demo` from the frontend directory. The result is in `frontend/build-demo`.
+
+Read new recaps before publishing them, because the model can get events wrong.
 
 ## Testing
 

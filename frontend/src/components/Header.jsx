@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { DEMO } from '../lib/demo';
 
 const Header = () => (
   <header className="site-header">
@@ -13,7 +14,7 @@ const Header = () => (
       </Link>
       <nav>
         <NavLink to="/" end>Home</NavLink>
-        <NavLink to="/books">Browse</NavLink>
+        {!DEMO && <NavLink to="/books">Browse</NavLink>}
         <NavLink to="/about">About</NavLink>
       </nav>
     </div>

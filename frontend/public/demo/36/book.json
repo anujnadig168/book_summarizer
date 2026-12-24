@@ -1,0 +1,160 @@
+{
+ "id": 36,
+ "title": "The war of the worlds",
+ "author": "Wells, H. G. (Herbert George)",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "BOOK ONE THE COMING OF THE MARTIANS – I. THE EVE OF THE WAR",
+   "percent": 3.8
+  },
+  {
+   "number": 2,
+   "title": "BOOK ONE THE COMING OF THE MARTIANS – II. THE FALLING STAR",
+   "percent": 6.0
+  },
+  {
+   "number": 3,
+   "title": "BOOK ONE THE COMING OF THE MARTIANS – III. ON HORSELL COMMON",
+   "percent": 7.7
+  },
+  {
+   "number": 4,
+   "title": "BOOK ONE THE COMING OF THE MARTIANS – IV. THE CYLINDER OPENS",
+   "percent": 9.5
+  },
+  {
+   "number": 5,
+   "title": "BOOK ONE THE COMING OF THE MARTIANS – V. THE HEAT-RAY",
+   "percent": 12.0
+  },
+  {
+   "number": 6,
+   "title": "BOOK ONE THE COMING OF THE MARTIANS – VI. THE HEAT-RAY IN THE CHOBHAM ROAD",
+   "percent": 13.4
+  },
+  {
+   "number": 7,
+   "title": "BOOK ONE THE COMING OF THE MARTIANS – VII. HOW I REACHED HOME",
+   "percent": 15.6
+  },
+  {
+   "number": 8,
+   "title": "BOOK ONE THE COMING OF THE MARTIANS – VIII. FRIDAY NIGHT",
+   "percent": 17.2
+  },
+  {
+   "number": 9,
+   "title": "BOOK ONE THE COMING OF THE MARTIANS – IX. THE FIGHTING BEGINS",
+   "percent": 20.6
+  },
+  {
+   "number": 10,
+   "title": "BOOK ONE THE COMING OF THE MARTIANS – X. IN THE STORM",
+   "percent": 24.3
+  },
+  {
+   "number": 11,
+   "title": "BOOK ONE THE COMING OF THE MARTIANS – XI. AT THE WINDOW",
+   "percent": 27.5
+  },
+  {
+   "number": 12,
+   "title": "BOOK ONE THE COMING OF THE MARTIANS – XII. WHAT I SAW OF THE DESTRUCTION OF WEYBRIDGE AND SHEPPERTON",
+   "percent": 34.0
+  },
+  {
+   "number": 13,
+   "title": "BOOK ONE THE COMING OF THE MARTIANS – XIII. HOW I FELL IN WITH THE CURATE",
+   "percent": 37.0
+  },
+  {
+   "number": 14,
+   "title": "BOOK ONE THE COMING OF THE MARTIANS – XIV. IN LONDON",
+   "percent": 43.5
+  },
+  {
+   "number": 15,
+   "title": "BOOK ONE THE COMING OF THE MARTIANS – XV. WHAT HAD HAPPENED IN SURREY",
+   "percent": 48.3
+  },
+  {
+   "number": 16,
+   "title": "BOOK ONE THE COMING OF THE MARTIANS – XVI. THE EXODUS FROM LONDON",
+   "percent": 55.6
+  },
+  {
+   "number": 17,
+   "title": "BOOK ONE THE COMING OF THE MARTIANS – XVII. THE “THUNDER CHILD”",
+   "percent": 61.2
+  },
+  {
+   "number": 18,
+   "title": "BOOK TWO THE EARTH UNDER THE MARTIANS – I. UNDER FOOT",
+   "percent": 65.5
+  },
+  {
+   "number": 19,
+   "title": "BOOK TWO THE EARTH UNDER THE MARTIANS – II. WHAT WE SAW FROM THE RUINED HOUSE",
+   "percent": 71.2
+  },
+  {
+   "number": 20,
+   "title": "BOOK TWO THE EARTH UNDER THE MARTIANS – III. THE DAYS OF IMPRISONMENT",
+   "percent": 74.4
+  },
+  {
+   "number": 21,
+   "title": "BOOK TWO THE EARTH UNDER THE MARTIANS – IV. THE DEATH OF THE CURATE",
+   "percent": 77.0
+  },
+  {
+   "number": 22,
+   "title": "BOOK TWO THE EARTH UNDER THE MARTIANS – V. THE STILLNESS",
+   "percent": 78.6
+  },
+  {
+   "number": 23,
+   "title": "BOOK TWO THE EARTH UNDER THE MARTIANS – VI. THE WORK OF FIFTEEN DAYS",
+   "percent": 80.6
+  },
+  {
+   "number": 24,
+   "title": "BOOK TWO THE EARTH UNDER THE MARTIANS – VII. THE MAN ON PUTNEY HILL",
+   "percent": 89.6
+  },
+  {
+   "number": 25,
+   "title": "BOOK TWO THE EARTH UNDER THE MARTIANS – VIII. DEAD LONDON",
+   "percent": 94.7
+  },
+  {
+   "number": 26,
+   "title": "BOOK TWO THE EARTH UNDER THE MARTIANS – IX. WRECKAGE",
+   "percent": 97.7
+  },
+  {
+   "number": 27,
+   "title": "BOOK TWO THE EARTH UNDER THE MARTIANS – X. THE EPILOGUE",
+   "percent": 100.0
+  }
+ ],
+ "places": [
+  {
+   "chapter": 3,
+   "chapter_title": "BOOK ONE THE COMING OF THE MARTIANS – III. ON HORSELL COMMON",
+   "offset": 5653,
+   "finished_chapter": true,
+   "percent": 7.7,
+   "excerpt": "I was very glad to do as he asked, and so become one of the privileged spectators within the contemplated enclosure. I failed to find Lord Hilton at his house, but I was told he was expected from London by the six o’clock train from Waterloo; and as it was then about a quarter past five, I went home, had some tea, and walked up to the station to waylay him."
+  },
+  {
+   "chapter": 9,
+   "chapter_title": "BOOK ONE THE COMING OF THE MARTIANS – IX. THE FIGHTING BEGINS",
+   "offset": 11463,
+   "finished_chapter": true,
+   "percent": 20.6,
+   "excerpt": "Apparently the Martians were setting fire to everything within range of their Heat-Ray. \n\nI am not an expert driver, and I had immediately to turn my attention to the horse. When I looked back again the second hill had hidden the black smoke. I slashed the horse with the whip, and gave him a loose rein until Woking and Send lay between us and that quivering tumult. I overtook and passed the doctor between Woking and Send."
+  }
+ ]
+}

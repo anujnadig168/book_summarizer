@@ -4,6 +4,7 @@ import bookApi, { errorMessage } from '../api/bookApi';
 import BookGrid from '../components/BookGrid';
 import Cover from '../components/Cover';
 import SearchBox from '../components/SearchBox';
+import { DEMO } from '../lib/demo';
 import { placeLabel, recapPath, timeAgo } from '../lib/format';
 import { getShelf, removeFromShelf } from '../lib/shelf';
 
@@ -31,7 +32,7 @@ const HomePage = () => {
           Tell us where your bookmark is. We’ll remind you what was happening, who was there and how
           the story got to that point, without spoiling what comes next.
         </p>
-        <SearchBox />
+        {!DEMO && <SearchBox />}
       </section>
 
       {shelf.length > 0 && (
@@ -66,10 +67,10 @@ const HomePage = () => {
 
       <section>
         <div className="section-head">
-          <h2>Popular books</h2>
-          <Link to="/books">Browse all</Link>
+          <h2>{DEMO ? 'Try one of these' : 'Popular books'}</h2>
+          {!DEMO && <Link to="/books">Browse all</Link>}
         </div>
-        {error ? <p className="notice error">{error}</p> : <BookGrid books={popular} />}
+        {error ? <p className="notice error">{error}</p> : <BookGrid books={popular} placeholders={DEMO ? 3 : 12} />}
       </section>
     </>
   );
