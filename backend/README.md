@@ -27,6 +27,11 @@ poetry run python -m evals.check_facts --runs 2
 ```
 Run it before and after changing a prompt or the model. Results vary between runs, and it only notices the mistakes described in `evals/facts.json`, so read some summaries too (`--show`).
 
+To measure how often a search finds the passages that answer a question (needs `ollama pull embeddinggemma`):
+```
+poetry run python -m evals.check_search
+```
+
 ## API Endpoints
 
 - `GET /health`: Health check endpoint
@@ -79,6 +84,29 @@ Chapter summaries take most of the time of a recap, so `background_service.py` m
 - Recaps never use chapters past the bookmark, even when their summaries are ready.
 
 With the chapters ready, a recap of *Pride and Prejudice* up to chapter 20 took 24 seconds instead of almost 4 minutes. Getting them ready took a little over 4 minutes.
+
+## Searching a Book
+
+`search_service.py` finds the passages before a bookmark that are closest in meaning to a question. It is the first step towards [questions about a book](../project_plan.md), and the app does not use it yet.
+
+It splits chapters into passages of a few paragraphs, and `embedding_service.py` turns each into numbers with `embeddinggemma`. This took 78 seconds for the 976 passages of three books, and is done once. After that, a search takes about 0.1 seconds.
+
+These ways to search were compared in December 2026 on the 34 questions in `evals/questions.json` that have an answer: 24 that one passage can answer, and 10 that need several chapters (30 pieces of evidence).
+
+| Search | Answered by the best 8 passages (of 24) | Evidence in the best 5 chapters (of 30) |
+|---|---|---|
+| Passages by meaning | 23 | 19 |
+| Summaries by meaning, then the best passages of the best 5 chapters | 22 | 23 |
+| Passages by word | 18 | 14 |
+| Passages by word and by meaning | 22 | |
+| All combined | 23 | |
+
+- Searching by word never answered a question that searching by meaning missed. It fails when readers use other words than the book.
+- Questions that need several chapters were rarely answered by 8 passages (2 of 10 at best). Summaries are better at choosing chapters to read for these.
+- `qwen3-embedding:0.6b` was compared too. It answered 21 of 24, took 124 seconds and used more memory (1.2 GB instead of 0.7 GB).
+- `embeddinggemma` and `qwen3:4b-instruct` fit together on a 6 GB GPU, using 3.9 GB.
+
+The questions were written with the books at hand, and passages that also answer a question were added after a first run. Small differences mean little with so few questions.
 
 ## Choosing a Model
 

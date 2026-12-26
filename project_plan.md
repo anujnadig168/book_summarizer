@@ -90,14 +90,14 @@ A chat beside the recap, for questions such as "Who is Mr. Collins again?". The 
 **Preparing a book**
 
 - Split it into passages of a few paragraphs, each with its chapter and position.
-- Index the passages by word (SQLite full-text search) and by meaning (embeddings from a small local model). Index the chapter summaries by meaning when they are ready. The chat works without them until then.
+- Index the passages by meaning, with embeddings from a small local model (`embeddinggemma`). This takes about a minute for a long novel, once. Index the chapter summaries by meaning when they are ready. Only questions that need several chapters use them.
 - Keep it all in SQLite. A long novel has around a thousand passages, so comparing a question with each of them should be quick enough without a vector database.
 
 **Answering a question**
 
 1. Make a follow-up question complete: "Why did he do that?" becomes "Why did Mr. Darcy leave the ball?".
-2. Search the summaries by meaning, to find likely chapters.
-3. Search the passages by word and by meaning, and merge the results. Passages from likely chapters rank higher.
+2. Search the passages by meaning.
+3. Search the summaries by meaning too when the question needs several chapters, to choose which ones to read.
 4. Answer in one of two ways. Code decides which, not the model:
    - **One call**, for most questions: the model gets the best 6 to 8 passages, which can be from different chapters.
    - **Gather, then combine**, when good matches are spread over many chapters, or the question is about a change or a longer period: one call for each of the 4 or 5 best chapters notes what helps to answer the question, with a quote, or "nothing". A last call combines the notes. The answer says which chapters it was pieced together from.
@@ -107,14 +107,14 @@ The model does not get to keep searching until it is satisfied. A small one coul
 
 **Steps**
 
-1. Search only. Write about 40 questions, each with the passages that answer it. About 10 need several chapters, and some are traps about later events. Compare four ways to search: passages by word, summaries by meaning, passages by meaning, and all of them combined. For questions that need several chapters, count whether all are found. Only keep the embeddings if they clearly help.
+1. Search only (done, see [the comparison](backend/README.md#searching-a-book)). Four ways to search were compared on the 34 test questions that have an answer. Passages by meaning found the most. Searching by word added nothing to it, so it was left out. Eight passages are rarely enough for questions that need several chapters.
 2. Single questions, with the passages behind each answer
 3. Gather, then combine
 4. Follow-up questions and the chat panel
 
 **To find out**
 
-- Which embedding model to use, and whether it fits on a 6 GB GPU beside the current model, which takes about 3 GB
+- How many chapters to read for a question that needs several. The best 5 had everything for only half of the test questions
 - How long gathering and combining takes. The guess is about 20 seconds, for 5 or 6 calls of 3 to 4 seconds
 
 ## Challenges & Considerations
