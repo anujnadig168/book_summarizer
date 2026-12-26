@@ -8,3 +8,7 @@ Work set aside for later, in this order. The larger roadmap is in [project_plan.
   - It misses a proposal without "to": "Darcy, who later proposes, but she accepts". This came from the chapter 18 summary, where he only asks for a dance, so the check for dances has to catch it too.
   - It takes any nearby talk of marriage as support for an engagement: "Elizabeth is now engaged to Mr. Collins", when she had refused him.
 - [ ] **Better scene settings in diary-style books.** The line that says where the last scene takes place is often wrong in books made of letters and diaries, such as *Dracula*.
+- [ ] **Questions about a book.** Tried on 26 December 2026 and taken out again, because it answered too few questions. The search it needs is ready and works well (see [Searching a Book](backend/README.md#searching-a-book)). The answers are the problem:
+  - With `qwen3:4b-instruct`, 14 of 24 test questions were answered right, 2 in part and 8 not at all. "Who is…?" was the weakest, with 3 of 8. On *Dracula*, which the prompts were not tuned on, it was 2 of 8.
+  - Without strict checks it answered more, but made things up from real quotes about something else.
+  - To try next: show the closest passages instead of a written answer, since the search found the right one for 23 of 24 questions. Or use a better model for the answers.

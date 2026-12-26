@@ -108,7 +108,7 @@ The model does not get to keep searching until it is satisfied. A small one coul
 **Steps**
 
 1. Search only (done, see [the comparison](backend/README.md#searching-a-book)). Four ways to search were compared on the 34 test questions that have an answer. Passages by meaning found the most. Searching by word added nothing to it, so it was left out. Eight passages are rarely enough for questions that need several chapters.
-2. Single questions, with the passages behind each answer
+2. Single questions, with the passages behind each answer (tried and set aside, see [the to-do list](TODO.md))
 3. Gather, then combine
 4. Follow-up questions and the chat panel
 

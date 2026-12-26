@@ -89,7 +89,7 @@ With the chapters ready, a recap of *Pride and Prejudice* up to chapter 20 took 
 
 `search_service.py` finds the passages before a bookmark that are closest in meaning to a question. It is the first step towards [questions about a book](../project_plan.md), and the app does not use it yet.
 
-It splits chapters into passages of a few paragraphs, and `embedding_service.py` turns each into numbers with `embeddinggemma`. This took 78 seconds for the 976 passages of three books, and is done once. After that, a search takes about 0.1 seconds.
+It splits chapters into passages of a few paragraphs, and `embedding_service.py` turns each into numbers with `embeddinggemma`. This took 78 seconds for the 976 passages of three books, on a laptop running on battery, which slows down its GPU. It is done once. After that, a search takes about 0.1 seconds.
 
 These ways to search were compared in December 2026 on the 34 questions in `evals/questions.json` that have an answer: 24 that one passage can answer, and 10 that need several chapters (30 pieces of evidence).
 
