@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth motion-reduce:scroll-auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // The demo used to be at this address, so links to its pages (#/books/36) are sent on to where it is now.
+  if (location.hash.startsWith('#/')) location.replace('app/' + location.hash);
+</script>
+<title>Dogear: pick your book back up</title>
+<meta name="description" content="Show Dogear where your bookmark is, and it reminds you of the story up to that page, without spoiling what comes next.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 0h6l8 8v13a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z' fill='%232a2622'/%3E%3Cpath d='M13 0l8 8h-6a2 2 0 0 1-2-2z' fill='%23d8c9a6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Atkinson Hyperlegible Next is the typeface of the page. Libre Caslon only appears on the page of the book. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..700&family=Libre+Caslon+Text:ital@0;1&display=swap">
+<!-- Compiles the classes in the browser, so this file can be opened as it is. build.mjs puts the finished styles here for the site. -->
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js" integrity="sha384-t+qLIxS5zM/KF99/doWY+dxTsavdvgayaZt8A9ntLsUjEkiXzYl5M3Ij8zVFPL9j" crossorigin="anonymous"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
+    --font-book: "Libre Caslon Text", Georgia, serif;
+
+    /* 60%: the page. 30%: bars, cards and the paper of the book. All warm neutrals, hue 35 to 45. */
+    --color-canvas: #faf9f6;
+    --color-surface: #f2eee5;
+    --color-paper: #f8eed8;
+    --color-read: #d8c9a6;
+
+    /* Text */
+    --color-ink: #2a2622;
+    --color-soft: #5f574d;
+
+    /* 10%: the red of a ribbon, next to the paper's hue on the colour wheel (analogous).
+       Only for the main button, the ribbon, and the bookmark that is chosen. */
+    --color-accent: #bc3428;
+    --color-accent-deep: #a02a20;
+
+    --shadow-soft: 0 1px 2px rgb(60 45 20 / 0.04), 0 24px 60px -20px rgb(60 45 20 / 0.16);
+  }
+
+  @layer base {
+    :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+    a, button { -webkit-tap-highlight-color: transparent; }
+  }
+
+  @utility hairline { border: 1px solid rgb(60 45 20 / 0.11); }
+
+  /* The book from the side. --at is how far the reader got, in percent. */
+  .strip { --edge: rgb(60 45 20 / 0.2); }
+  .strip i { flex: var(--w) 1 0; border-right: 1px solid var(--edge); }
+  .strip i:last-child { border: 0; }
+  .fill { width: calc(var(--at) * 1%); transition: width 0.45s cubic-bezier(0.3, 1.1, 0.5, 1); }
+  .ribbon { left: calc(var(--at) * 1%); transition: left 0.45s cubic-bezier(0.3, 1.1, 0.5, 1); }
+  .ribbon span { clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 7px), 0 100%); }
+  .held .fill, .held .ribbon { transition: none; }
+
+  /* All bookmarks lie in the same place, so that the page keeps its height when another one is chosen. */
+  .places > * { grid-area: 1 / 1; transition: opacity 0.25s, visibility 0.25s; }
+  .places > :not(.on) { visibility: hidden; opacity: 0; }
+
+  .leaf { clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fill, .ribbon, .places > * { transition: none; }
+  }
+</style>
+</head>
+<body class="bg-canvas font-sans text-[1.0625rem] leading-[1.65] text-ink antialiased">
+
+<header class="sticky top-0 z-20 border-b border-[rgb(60_45_20/0.09)] bg-surface/90 backdrop-blur-md">
+  <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8" aria-label="Main">
+    <a href="#top" class="flex items-center gap-2.5 text-lg font-semibold tracking-tight"><svg class="h-6 w-[18px]" viewBox="0 0 18 24" aria-hidden="true"><path class="fill-ink" d="M3 0h7l8 8v13a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z"/><path class="fill-read" d="M10 0l8 8h-6a2 2 0 0 1-2-2z"/></svg>Dogear</a>
+    <div class="flex items-center gap-8">
+      <div class="hidden items-center gap-8 text-base text-soft md:flex">
+        <a class="transition-colors hover:text-ink" href="#example">Example</a>
+        <a class="transition-colors hover:text-ink" href="#features">Features</a>
+        <a class="transition-colors hover:text-ink" href="https://github.com/anujnadig168/book_summarizer">Source code</a>
+      </div>
+      <a href="app/" class="rounded-lg bg-accent px-4 py-2 text-base font-semibold whitespace-nowrap text-[#fffaf5] transition-colors hover:bg-accent-deep">Try the demo</a>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="mx-auto max-w-6xl px-5 pt-16 pb-24 sm:px-8 sm:pt-24 sm:pb-36">
+    <div class="grid items-end gap-x-16 gap-y-7 lg:grid-cols-[7fr_5fr]">
+      <h1 class="text-[clamp(2.5rem,6vw,4.25rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance">Pick your book back up without starting over</h1>
+      <div>
+        <p class="max-w-[34em] text-xl leading-[1.55] text-soft">Show Dogear where your bookmark is. It reminds you who’s who and what just happened, using only the pages you’ve already read.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="app/" class="rounded-lg border border-transparent bg-accent px-6 py-3.5 font-semibold text-[#fffaf5] shadow-[0_10px_24px_-12px_rgb(188_52_40/0.6)] transition-colors hover:bg-accent-deep">Try the demo</a>
+          <a href="https://github.com/anujnadig168/book_summarizer#setup-and-installation" class="hairline rounded-lg bg-surface px-6 py-3.5 font-semibold transition-colors hover:bg-[#eae4d7]">Run it on your computer</a>
+        </div>
+      </div>
+    </div>
+
+    <figure id="example" class="mt-16 scroll-mt-24 sm:mt-20">
+      <div class="hairline rounded-2xl bg-surface p-4 shadow-soft sm:p-8 lg:p-10">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <p class="text-lg font-semibold tracking-tight">The War of the Worlds <span class="font-normal text-soft">by H. G. Wells</span></p>
+          <p class="text-base text-soft">Drag the ribbon to another bookmark</p>
+        </div>
+
+        <div id="strip" class="strip relative mt-8 touch-pan-y select-none" style="--at:20.6">
+          <div class="relative h-14 overflow-hidden rounded-md bg-canvas shadow-[inset_0_0_0_1px_rgb(60_45_20/0.14)]">
+            <div class="fill absolute inset-y-0 left-0 bg-read"></div>
+            <div class="absolute inset-0 flex" aria-hidden="true"><i style="--w:3.8"></i><i style="--w:2.2"></i><i style="--w:1.7"></i><i style="--w:1.8"></i><i style="--w:2.5"></i><i style="--w:1.4"></i><i style="--w:2.2"></i><i style="--w:1.6"></i><i style="--w:3.4"></i><i style="--w:3.7"></i><i style="--w:3.2"></i><i style="--w:6.5"></i><i style="--w:3.0"></i><i style="--w:6.5"></i><i style="--w:4.8"></i><i style="--w:7.3"></i><i style="--w:5.6"></i><i style="--w:4.3"></i><i style="--w:5.7"></i><i style="--w:3.2"></i><i style="--w:2.6"></i><i style="--w:1.6"></i><i style="--w:2.0"></i><i style="--w:9.0"></i><i style="--w:5.1"></i><i style="--w:3.0"></i><i style="--w:2.3"></i></div>
+          </div>
+          <button id="ribbon" type="button" role="slider" aria-label="Bookmark in the example" aria-valuemin="0" aria-valuemax="100" aria-valuenow="21" aria-valuetext="21%, end of chapter 9"
+            class="ribbon absolute -top-2.5 z-10 -ml-[22px] h-[84px] w-11 cursor-grab touch-none active:cursor-grabbing"><span class="mx-auto block h-full w-3.5 bg-accent"></span></button>
+        </div>
+        <div id="stops" class="relative mt-5 h-11" role="group" aria-label="Bookmarks to try">
+          <button type="button" data-at="7.7" data-text="8%, end of chapter 3" aria-label="8%, end of chapter 3" aria-pressed="false" style="left:7.7%"
+            class="absolute h-11 min-w-10 -translate-x-1/2 cursor-pointer rounded-md px-1.5 text-base text-soft tabular-nums transition-colors hover:text-ink aria-pressed:font-semibold aria-pressed:text-accent">8%</button>
+          <button type="button" data-at="20.6" data-text="21%, end of chapter 9" aria-label="21%, end of chapter 9" aria-pressed="true" style="left:20.6%"
+            class="absolute h-11 min-w-10 -translate-x-1/2 cursor-pointer rounded-md px-1.5 text-base text-soft tabular-nums transition-colors hover:text-ink aria-pressed:font-semibold aria-pressed:text-accent">21%</button>
+          <button type="button" data-at="43.5" data-text="44%, end of chapter 14" aria-label="44%, end of chapter 14" aria-pressed="false" style="left:43.5%"
+            class="absolute h-11 min-w-10 -translate-x-1/2 cursor-pointer rounded-md px-1.5 text-base text-soft tabular-nums transition-colors hover:text-ink aria-pressed:font-semibold aria-pressed:text-accent">44%</button>
+          <button type="button" data-at="71.2" data-text="71%, end of book 2, chapter 2" aria-label="71%, end of book 2, chapter 2" aria-pressed="false" style="left:71.2%"
+            class="absolute h-11 min-w-10 -translate-x-1/2 cursor-pointer rounded-md px-1.5 text-base text-soft tabular-nums transition-colors hover:text-ink aria-pressed:font-semibold aria-pressed:text-accent">71%</button></div>
+
+        <div class="mt-6 grid gap-5 lg:grid-cols-[5fr_6fr] lg:gap-7">
+          <div class="drop-shadow-[0_10px_20px_rgb(60_45_20/0.1)]">
+            <div class="leaf relative h-full bg-paper px-6 pt-6 pb-7 sm:px-8">
+              <span class="absolute top-0 right-0 size-[34px] bg-[linear-gradient(45deg,#eadbb8,#cdbb92_50%)]" aria-hidden="true"></span>
+              <p class="pr-8 text-sm text-soft">The page where you stopped</p>
+              <div class="places mt-4 grid font-book text-[1.0625rem] leading-[1.75]">
+                <blockquote><p class="not-first:mt-3">I was very glad to do as he asked, and so become one of the privileged spectators within the contemplated enclosure. I failed to find Lord Hilton at his house, but I was told he was expected from London by the six o’clock train from Waterloo; and as it was then about a quarter past five, I went home, had some tea, and walked up to the station to waylay him.</p><p class="mt-5 flex items-center gap-2.5 font-sans text-base text-soft after:h-px after:flex-1 after:bg-[rgb(60_45_20/0.16)]"><span class="h-[18px] w-2.5 bg-accent [clip-path:polygon(0_0,100%_0,100%_100%,50%_74%,0_100%)]" aria-hidden="true"></span>You stopped here</p></blockquote>
+                <blockquote class="on"><p class="not-first:mt-3">I am not an expert driver, and I had immediately to turn my attention to the horse. When I looked back again the second hill had hidden the black smoke. I slashed the horse with the whip, and gave him a loose rein until Woking and Send lay between us and that quivering tumult. I overtook and passed the doctor between Woking and Send.</p><p class="mt-5 flex items-center gap-2.5 font-sans text-base text-soft after:h-px after:flex-1 after:bg-[rgb(60_45_20/0.16)]"><span class="h-[18px] w-2.5 bg-accent [clip-path:polygon(0_0,100%_0,100%_100%,50%_74%,0_100%)]" aria-hidden="true"></span>You stopped here</p></blockquote>
+                <blockquote><p class="not-first:mt-3">He heard footsteps running to and fro in the rooms, and up and down stairs behind him. His landlady came to the door, loosely wrapped in dressing gown and shawl; her husband followed, ejaculating.</p><p class="not-first:mt-3">As my brother began to realise the import of all these things, he turned hastily to his own room, put all his available money—some ten pounds altogether—into his pockets, and went out again into the streets.</p><p class="mt-5 flex items-center gap-2.5 font-sans text-base text-soft after:h-px after:flex-1 after:bg-[rgb(60_45_20/0.16)]"><span class="h-[18px] w-2.5 bg-accent [clip-path:polygon(0_0,100%_0,100%_100%,50%_74%,0_100%)]" aria-hidden="true"></span>You stopped here</p></blockquote>
+                <blockquote><p class="not-first:mt-3">This it was which had caused the regular beating noise, and the rhythmic shocks that had kept our ruinous refuge quivering. It piped and whistled as it worked. So far as I could see, the thing was without a directing Martian at all.</p><p class="mt-5 flex items-center gap-2.5 font-sans text-base text-soft after:h-px after:flex-1 after:bg-[rgb(60_45_20/0.16)]"><span class="h-[18px] w-2.5 bg-accent [clip-path:polygon(0_0,100%_0,100%_100%,50%_74%,0_100%)]" aria-hidden="true"></span>You stopped here</p></blockquote></div>
+            </div>
+          </div>
+          <div class="hairline rounded-xl bg-canvas px-6 pt-6 pb-7 sm:px-8">
+            <p class="text-sm text-soft"><strong class="font-semibold text-ink">Dogear’s notes</strong>, written by AI</p>
+            <div class="places mt-4 grid" aria-live="polite">
+              <div>
+                <h3 class="text-2xl leading-snug font-semibold tracking-[-0.015em]">On Horsell Common</h3>
+                <p class="mt-3">A large crowd has gathered on Horsell Common, with the cylinder now partially uncovered. Scientists and workers, including Stent, are directing excavation efforts, and people are watching in silence or curiosity, some still hearing faint sounds inside the cylinder.</p>
+                <p class="mt-5 text-base"><a class="font-semibold underline decoration-[rgb(60_45_20/0.3)] underline-offset-4 transition-colors hover:decoration-ink" href="app/#/books/36?chapter=3&amp;offset=5653">Read the whole recap</a></p>
+              </div>
+              <div class="on">
+                <h3 class="text-2xl leading-snug font-semibold tracking-[-0.015em]">On Maybury Hill</h3>
+                <p class="mt-3">The narrator and his wife flee their home as the Martians’ Heat-Ray ignites surrounding buildings, the smoke and fire spreading across the landscape. The narrator secures a dog cart, rushes with his wife and servant, and drives away from the burning hillside, now seeing a quiet countryside ahead with people running toward them and distant sounds of gunfire.</p>
+                <p class="mt-5 text-base"><a class="font-semibold underline decoration-[rgb(60_45_20/0.3)] underline-offset-4 transition-colors hover:decoration-ink" href="app/#/books/36?chapter=9&amp;offset=11463">Read the whole recap</a></p>
+              </div>
+              <div>
+                <h3 class="text-2xl leading-snug font-semibold tracking-[-0.015em]">In London</h3>
+                <p class="mt-3">The scene ends with a man realizing the full horror of the Martian invasion. He reads a news dispatch confirming the Martians are advancing with black, poisonous smoke, destroying cities and advancing toward London. The entire city is now in panic, people running, shouting, and selling newspapers in chaos.</p>
+                <p class="mt-5 text-base"><a class="font-semibold underline decoration-[rgb(60_45_20/0.3)] underline-offset-4 transition-colors hover:decoration-ink" href="app/#/books/36?chapter=14&amp;offset=21986">Read the whole recap</a></p>
+              </div>
+              <div>
+                <h3 class="text-2xl leading-snug font-semibold tracking-[-0.015em]">In the kitchen at the ruined house</h3>
+                <p class="mt-3">The handling-machine has assembled parts into a shape like itself and begun digging with green vapour, working methodically without a Martian directing it. The digging machine emits rhythmic sounds and vibrations, shaking the pit, while the narrator watches in quiet astonishment.</p>
+                <p class="mt-5 text-base"><a class="font-semibold underline decoration-[rgb(60_45_20/0.3)] underline-offset-4 transition-colors hover:decoration-ink" href="app/#/books/36?chapter=19&amp;offset=19296">Read the whole recap</a></p>
+              </div></div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="mt-5 text-base text-soft">Real notes from Dogear. AI can get things wrong, so they always stay apart from the book’s own words.</figcaption>
+    </figure>
+  </section>
+
+  <section id="features" class="scroll-mt-16 border-y border-[rgb(60_45_20/0.09)] bg-surface">
+    <div class="mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
+      <h2 class="max-w-[17em] text-[clamp(1.875rem,3.6vw,2.625rem)] leading-[1.12] font-semibold tracking-[-0.025em] text-balance">Made for the book you left on the shelf three months ago</h2>
+      <div class="mt-14 grid gap-5 md:grid-cols-3 md:gap-6">
+        <article class="hairline rounded-2xl bg-canvas p-7 shadow-[0_12px_32px_-20px_rgb(60_45_20/0.18)] sm:p-8">
+          <svg class="size-7 text-soft" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h20M4 13h7M22 13h2M4 19h12"/><path d="M14.5 10v6M13 10h3M13 16h3"/></svg>
+          <h3 class="mt-7 text-xl leading-snug font-semibold tracking-[-0.01em]">Find your page by its words</h3>
+          <p class="mt-2.5 text-soft">Type a few words from the page you’re on, even in the middle of a chapter. You can also pick a chapter or a percentage.</p>
+        </article>
+        <article class="hairline rounded-2xl bg-canvas p-7 shadow-[0_12px_32px_-20px_rgb(60_45_20/0.18)] sm:p-8">
+          <svg class="size-7 text-soft" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h14a1.5 1.5 0 0 1 1.5 1.5v18H8a2.5 2.5 0 0 1 0-5h14.5"/><path d="M5.500 21V6.500A2.500 2.500 0 0 1 8 4"/><path d="M13 4v8l2.500-2 2.500 2V4"/></svg>
+          <h3 class="mt-7 text-xl leading-snug font-semibold tracking-[-0.01em]">Nothing past your bookmark</h3>
+          <p class="mt-2.5 text-soft">Recaps are written from the text up to where you stopped. The rest of the book stays closed.</p>
+        </article>
+        <article class="hairline rounded-2xl bg-canvas p-7 shadow-[0_12px_32px_-20px_rgb(60_45_20/0.18)] sm:p-8">
+          <svg class="size-7 text-soft" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="4"/><path d="M3.500 23c.4-4 3-6.500 6.500-6.500s6.100 2.500 6.500 6.500"/><path d="M19 8h5.500M19 12.500h5.500M20.500 17h4"/></svg>
+          <h3 class="mt-7 text-xl leading-snug font-semibold tracking-[-0.01em]">Remember who everyone is</h3>
+          <p class="mt-2.5 text-soft">Click a name to see who they are, what they’ve done so far and which chapters they’re in.</p>
+        </article></div>
+    </div>
+  </section>
+</main>
+
+<footer class="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+  <div class="flex flex-col justify-between gap-8 sm:flex-row sm:items-start">
+    <div>
+      <p class="flex items-center gap-2.5 font-semibold tracking-tight"><svg class="h-6 w-[18px]" viewBox="0 0 18 24" aria-hidden="true"><path class="fill-ink" d="M3 0h7l8 8v13a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z"/><path class="fill-read" d="M10 0l8 8h-6a2 2 0 0 1-2-2z"/></svg>Dogear</p>
+      <p class="mt-3 max-w-[30em] text-base text-soft">Books come from Project Gutenberg. Recaps are written by AI on your own computer, and can contain mistakes.</p>
+    </div>
+    <ul class="flex flex-wrap gap-x-8 gap-y-3 text-base text-soft">
+      <li><a class="transition-colors hover:text-ink" href="app/">Demo</a></li>
+      <li><a class="transition-colors hover:text-ink" href="https://github.com/anujnadig168/book_summarizer">Source code</a></li>
+      <li><a class="transition-colors hover:text-ink" href="https://www.gutenberg.org">Project Gutenberg</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+  // The example: the ribbon goes to the nearest of a few bookmarks that have ready-made notes.
+  const strip = document.getElementById('strip');
+  const ribbon = document.getElementById('ribbon');
+  const stops = [...document.querySelectorAll('#stops button')];
+  const places = [...document.querySelectorAll('.places')];
+  let now = stops.findIndex((stop) => stop.getAttribute('aria-pressed') === 'true');
+  let held = false;
+
+  const show = (index) => {
+    now = index;
+    const { at, text } = stops[index].dataset;
+    strip.style.setProperty('--at', at);
+    ribbon.setAttribute('aria-valuenow', Math.round(at));
+    ribbon.setAttribute('aria-valuetext', text);
+    stops.forEach((stop, i) => stop.setAttribute('aria-pressed', i === index));
+    places.forEach((box) => [...box.children].forEach((place, i) => place.classList.toggle('on', i === index)));
+  };
+
+  const percentAt = (x) => {
+    const { left, width } = strip.getBoundingClientRect();
+    return Math.min(100, Math.max(0, (x - left) / width * 100));
+  };
+  const nearest = (percent) => stops.reduce((best, stop, i) =>
+    Math.abs(stop.dataset.at - percent) < Math.abs(stops[best].dataset.at - percent) ? i : best, 0);
+  const hold = (on) => { held = on; strip.classList.toggle('held', on); };
+
+  stops.forEach((stop, i) => stop.addEventListener('click', () => show(i)));
+  strip.addEventListener('click', (e) => { if (!ribbon.contains(e.target)) show(nearest(percentAt(e.clientX))); });
+  ribbon.addEventListener('pointerdown', (e) => { hold(true); ribbon.setPointerCapture(e.pointerId); });
+  ribbon.addEventListener('pointermove', (e) => { if (held) strip.style.setProperty('--at', percentAt(e.clientX)); });
+  ribbon.addEventListener('pointerup', (e) => { if (held) { hold(false); show(nearest(percentAt(e.clientX))); } });
+  ribbon.addEventListener('pointercancel', () => { hold(false); show(now); });
+  ribbon.addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    if (stops[now + step]) show(now + step);
+  });
+</script>
+</body>
+</html>

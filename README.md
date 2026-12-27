@@ -2,7 +2,7 @@
 
 Pick your book back up. Dogear is a web application that allows users to select books from open sources, show where their bookmark is, and get an AI-generated reminder of the story up to that point, without spoilers.
 
-**[Try the demo](https://anujnadig168.github.io/book_summarizer/)** in your browser, with nothing to install. It has recaps of a few books that the app made ahead of time. To use any book and any page, [run it on your computer](#setup-and-installation).
+**[Try the demo](https://anujnadig168.github.io/book_summarizer/app/)** in your browser, with nothing to install. It has recaps of a few books that the app made ahead of time. To use any book and any page, [run it on your computer](#setup-and-installation).
 
 ## Features
 
@@ -20,6 +20,7 @@ Pick your book back up. Dogear is a web application that allows users to select 
 personal_app/book_summarizer/
 ├── frontend/          # React frontend application
 ├── backend/           # Python/FastAPI backend application
+├── landing/           # Front page of the website with the demo
 ├── docs/              # Documentation files
 └── README.md          # This file
 ```
@@ -90,13 +91,14 @@ personal_app/book_summarizer/
 
 ## Online Demo
 
-The demo is the same website without a backend. Its recaps are files in `frontend/public/demo`, made by the real app and model. Every push to `main` that changes the frontend tests it and puts it on GitHub Pages.
+The demo is the same website without a backend. Its recaps are files in `frontend/public/demo`, made by the real app and model. It is at `app/` on the [website](https://anujnadig168.github.io/book_summarizer/), behind a landing page. Every push to `main` that changes the frontend or the landing page tests the frontend and puts both on GitHub Pages.
 
 - To choose other books or bookmarks, change `BOOKMARKS` in `backend/demo/export.py`, and run this from the backend directory:
   ```
   poetry run python -m demo.export
   ```
 - To build the demo, run `npm run build:demo` from the frontend directory. The result is in `frontend/build-demo`.
+- To change the landing page, edit `landing/index.html`. You can open it in a browser as it is, but its links into the demo only work on the finished site. To put it together with the demo, run `npm install` once and then `npm run build` from the landing directory. The result is in `landing/site`.
 
 The same command makes the example that people without a bookmark see on the home page, in the demo and in the app. Its bookmarks are `EXAMPLE_PLACES` in the same file.
 
