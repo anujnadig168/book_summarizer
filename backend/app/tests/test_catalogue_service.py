@@ -25,6 +25,12 @@ BOOKS = [
     (42, "Text", "Letters", "Smith, Ann, 1900- [Editor]"),
     (43, "Text", "Anonymous Tales", ""),
 ]
+SHELVES = {
+    11: "Children's Literature; Category: Novels; Category: British Literature",
+    20: "",
+    22: "Category: Historical Novels; Category: Novels",
+    43: "Category: Short Stories",
+}
 TOP = """<h2 id="books-last7">Week</h2><a href="/ebooks/11">Alice</a>
 <h2 id="books-last30">Month</h2><a href="/ebooks/22">War</a><a href="/ebooks/21">Anna</a><h2 id="x">Authors</h2>
 <a href="/ebooks/40">Art</a>"""
@@ -33,8 +39,8 @@ TOP = """<h2 id="books-last7">Week</h2><a href="/ebooks/11">Alice</a>
 def feed(books):
     file = io.StringIO()
     writer = csv.writer(file)
-    writer.writerow(["Text#", "Type", "Title", "Authors"])
-    writer.writerows(books)
+    writer.writerow(["Text#", "Type", "Title", "Authors", "Bookshelves"])
+    writer.writerows([*book, SHELVES.get(book[0], "Category: Poetry")] for book in books)
     return gzip.compress(file.getvalue().encode())
 
 
@@ -78,6 +84,13 @@ def wait_until(condition):
 def test_search(catalogue, search, expected):
     with site():
         assert ids(catalogue.search(search)) == expected
+
+
+def test_only_stories(catalogue):
+    with site():
+        result = catalogue.search(stories=True)
+        assert ids(result) == [22, 11, 43] and result["count"] == 3
+        assert ids(catalogue.search("tolstoy", stories=True)) == [22]
 
 
 def test_books_are_shown_without_dates_and_helpers(catalogue):

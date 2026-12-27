@@ -34,6 +34,22 @@ test('every bookmark of the demo has a complete recap', () => {
   }
 });
 
+test('the example has a scene for every bookmark, and says which ones have a whole recap', async () => {
+  const { id, chapters, places } = await demoApi.getExample();
+  expect(places.some((place) => !place.finished_chapter && place.minutes_left > 0)).toBe(true);
+  expect(places.map(({ percent }) => percent)).toEqual(places.map(({ percent }) => percent).sort((a, b) => a - b));
+  for (const { chapter, offset, happening, has_recap: hasRecap } of places) {
+    expect(chapter).toBeLessThanOrEqual(chapters.length);
+    expect(happening).toBeTruthy();
+    expect(read(`${id}/book.json`).places.some((place) => place.chapter === chapter && place.offset === offset)).toBe(hasRecap);
+  }
+  expect(places[places.length - 1].has_recap).toBe(true);
+});
+
+test('every book has a cover to take its colours from', () => {
+  for (const { id } of books) expect(fs.existsSync(path.join(FOLDER, `${id}/cover.jpg`))).toBe(true);
+});
+
 test('books can be searched', async () => {
   expect((await demoApi.getBooks()).results).toHaveLength(books.length);
   const [{ id, title, authors: [{ name }] }] = books;

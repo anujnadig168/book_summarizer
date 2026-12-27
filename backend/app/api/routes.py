@@ -4,7 +4,7 @@ from typing import Callable, Iterator, List, Literal, Optional
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 from app.services import bookmark_service
@@ -38,6 +38,7 @@ class Place(BaseModel):
     offset: int
     finished_chapter: bool
     percent: float
+    minutes_left: int = Field(description="Time to read the rest of the chapter")
     excerpt: str
 
 
@@ -110,10 +111,15 @@ def load_book(book_id: int, cache: Cache = Depends(get_cache), catalogue: Catalo
 # worker thread and don't hold up other requests.
 
 @router.get("/books")
-def get_books(search: str = "", page: int = Query(1, ge=1), catalogue: Catalogue = Depends(get_catalogue)):
+def get_books(
+    search: str = "",
+    page: int = Query(1, ge=1),
+    stories: bool = Query(False, description="Only novels and short stories"),
+    catalogue: Catalogue = Depends(get_catalogue),
+):
     """Get a list of books from Project Gutenberg"""
     try:
-        return catalogue.search(search, page)
+        return catalogue.search(search, page, stories)
     except CatalogueUnavailable as e:
         logger.warning("%s", e)
         raise HTTPException(status_code=502, detail=NO_CATALOGUE)
@@ -127,6 +133,21 @@ def get_book(book: dict = Depends(load_book)):
         for number, chapter in enumerate(book["chapters"], 1)
     ]
     return {"id": book["id"], "title": book["title"], "author": book["author"], "chapters": chapters}
+
+
+@router.get("/books/{book_id}/cover", response_class=Response)
+def get_cover(book_id: int):
+    """Get the cover of a book. The website takes its colours from it.
+
+    Browsers do not let a website read the colours of a picture that comes straight from Project Gutenberg.
+    """
+    try:
+        cover = BookService.get_cover(book_id)
+    except httpx.HTTPError as e:
+        raise HTTPException(status_code=502, detail=f"Error downloading the cover: {e!r}")
+    if cover is None:
+        raise HTTPException(status_code=404, detail="This book has no cover")
+    return Response(cover, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=604800"})
 
 
 @router.post("/books/{book_id}/locate", response_model=List[Place])

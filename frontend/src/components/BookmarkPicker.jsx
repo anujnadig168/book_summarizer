@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import bookApi, { errorMessage } from '../api/bookApi';
 import PlaceList from './PlaceList';
+import { chapterName } from '../lib/chapters';
 
 const WAYS = [
   ['phrase', 'A few words'],
@@ -73,7 +74,7 @@ const BookmarkPicker = ({ book, onPick }) => {
             <div className="inline-form">
               <select id="chapter" value={chapter} onChange={(e) => setChapter(Number(e.target.value))}>
                 {book.chapters.map(({ number, title }) => (
-                  <option key={number} value={number}>{title}</option>
+                  <option key={number} value={number}>{chapterName(title)}</option>
                 ))}
               </select>
               <button className="button" disabled={searching}>Catch me up</button>

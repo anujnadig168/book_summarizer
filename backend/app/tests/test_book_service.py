@@ -1,7 +1,11 @@
 from unittest.mock import MagicMock, patch
 
+import httpx
 import pytest
+from fastapi.testclient import TestClient
 
+from app.core.config import FRONTEND_ORIGIN
+from app.main import app
 from app.services.book_service import BookNotFound, BookNotSupported, BookService
 from app.services.cache import Cache
 from app.services.chapter_service import PARSER_VERSION
@@ -45,3 +49,18 @@ def test_book_without_text_is_rejected_and_not_cached(cache, catalogue):
 def test_unknown_book(cache, catalogue):
     with pytest.raises(BookNotFound):
         BookService.get_book_with_chapters(2, cache, catalogue)
+
+
+def test_cover_can_be_read_by_the_website():
+    with patch("httpx.get", return_value=response(b"picture")) as get:
+        reply = TestClient(app).get("/api/books/1342/cover", headers={"Origin": FRONTEND_ORIGIN})
+    assert get.call_args.args[0].endswith("/cache/epub/1342/pg1342.cover.medium.jpg")
+    assert reply.content == b"picture" and reply.headers["content-type"] == "image/jpeg"
+    assert reply.headers["access-control-allow-origin"] == FRONTEND_ORIGIN
+
+
+def test_missing_cover():
+    with patch("httpx.get", return_value=response(status_code=404)):
+        assert TestClient(app).get("/api/books/1/cover").status_code == 404
+    with patch("httpx.get", side_effect=httpx.ConnectError("offline")):
+        assert TestClient(app).get("/api/books/1/cover").status_code == 502

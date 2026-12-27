@@ -35,18 +35,19 @@ poetry run python -m evals.check_search
 ## API Endpoints
 
 - `GET /health`: Health check endpoint
-- `GET /api/books`: Get a page of 32 books, for example `?search=austen&page=2`
+- `GET /api/books`: Get a page of 32 books, for example `?search=austen&page=2`. With `stories=true`, only novels and short stories
 - `GET /api/books/{book_id}`: Get a book and its chapters
-- `POST /api/books/{book_id}/locate`: Find a reader's place from `{"phrase": "..."}`, `{"percent": 25}` or `{"chapter": 3}`
+- `GET /api/books/{book_id}/cover`: Get its cover from Project Gutenberg. The website takes the colours of a page from it, and browsers only allow that for pictures from this server
+- `POST /api/books/{book_id}/locate`: Find a reader's place from `{"phrase": "..."}`, `{"percent": 25}` or `{"chapter": 3}`. A place comes with the last lines before it and the minutes it takes to read the rest of the chapter
 - `POST /api/books/{book_id}/prepare`: Start summarizing chapters in the background, for a reader with a bookmark in `{"chapter": 3}` or without one (`{}`)
 - `GET /api/books/{book_id}/prepare`: How far that is, as `{"state": "working", "done": 7, "total": 23}`. The state is `working`, `paused`, `battery`, `ready` or `idle`
 - `POST /api/books/{book_id}/welcome-back`: Remind a reader of the story up to `{"chapter": 3, "offset": 6101}`. Streams one JSON object per line: `place`, `scene`, `progress`, `chapter`, `paragraphs` (of the full story, as they are written), `story`, `character` (one card each), and at the end `done` or `error`
 
 ## Book Catalogue
 
-`catalogue_service.py` searches a local copy of Project Gutenberg's own catalogue, so searching takes milliseconds and works offline. It is downloaded from gutenberg.org at the first search (5.6 MB, about 3 seconds), saved in `data/catalogue-1.db`, and updated in the background when it is a week old. If an update fails, the old copy stays in use.
+`catalogue_service.py` searches a local copy of Project Gutenberg's own catalogue, so searching takes milliseconds and works offline. It is downloaded from gutenberg.org at the first search (5.6 MB, about 3 seconds), saved in `data/catalogue-2.db`, and updated in the background when it is a week old. If an update fails, the old copy stays in use.
 
-A search finds books with all the words in the title, or in the names of the authors, translators and editors. The most downloaded books of the last 30 days come first. Books themselves are downloaded from gutenberg.org when they are opened for the first time.
+A search finds books with all the words in the title, or in the names of the authors, translators and editors. The most downloaded books of the last 30 days come first. The home page only suggests books that Project Gutenberg labels as novels or short stories, which leaves out collected works, plays and law books. Books themselves are downloaded from gutenberg.org when they are opened for the first time.
 
 ## How Summaries Work
 

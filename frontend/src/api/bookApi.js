@@ -32,6 +32,12 @@ const serverApi = {
   getBooks: async (search = '', page = 1, signal) =>
     (await axios.get(`${API_URL}/api/books`, { params: { search, page }, signal })).data,
 
+  /** Popular novels and short stories, without collected works, plays and the like */
+  getStories: async (signal) => (await axios.get(`${API_URL}/api/books`, { params: { stories: true }, signal })).data.results,
+
+  /** The cover, from a place where the browser may read its colours */
+  coverUrl: (bookId) => `${API_URL}/api/books/${bookId}/cover`,
+
   /** { id, title, author, chapters: [{ number, title, percent }] } */
   getBook: async (bookId, signal) => (await axios.get(`${API_URL}/api/books/${bookId}`, { signal })).data,
 

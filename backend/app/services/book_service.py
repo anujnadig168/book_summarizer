@@ -47,6 +47,11 @@ class BookService:
         return book
 
     @staticmethod
+    def get_cover(book_id: int) -> Optional[bytes]:
+        """The picture on the front of the book as a JPEG, or None if it has none"""
+        return BookService._download(f"{GUTENBERG_URL}/cache/epub/{book_id}/pg{book_id}.cover.medium.jpg")
+
+    @staticmethod
     def _download_chapters(book_id: int) -> List[Chapter]:
         chapters: List[Chapter] = []
         # The EPUB comes with a table of contents, which beats guessing from plain text.

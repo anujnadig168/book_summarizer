@@ -21,7 +21,10 @@ PAGE_SIZE = 32
 MAX_AGE_SECONDS = 7 * 24 * 60 * 60
 RETRY_SECONDS = 60 * 60
 # Part of the file name, for when what is in the file changes
-VERSION = 1
+VERSION = 2
+
+# How Project Gutenberg labels stories. Plays, poems, histories and collected works have other labels.
+STORY_SHELVES = ("Category: Novels", "Category: Short Stories")
 
 # "Austen, Jane, 1775-1817", "Homer, 751? BCE-651? BCE", "Sunzi, active 6th century B.C."
 _DATES_RE = re.compile(r", (?:active |approximately |-)?(?:active |approximately )?\d{1,4}(?:st|nd|rd|th|\?|-|\b).*\Z")
@@ -45,12 +48,15 @@ class Catalogue:
         root, extension = os.path.splitext(path)
         self.path = f"{root}-{VERSION}{extension}"
 
-    def search(self, text: str = "", page: int = 1) -> Dict:
+    def search(self, text: str = "", page: int = 1, stories: bool = False) -> Dict:
         """A page of books with all these words in the title or author. Popular books come first."""
         self.prepare()
         words = _normal(text).split()
         # The words are only letters and digits, so they cannot be mistaken for search syntax.
-        found = "WHERE id IN (SELECT rowid FROM words WHERE words MATCH ?)" if words else ""
+        conditions = ["id IN (SELECT rowid FROM words WHERE words MATCH ?)"] if words else []
+        if stories:
+            conditions.append("story")
+        found = f"WHERE {' AND '.join(conditions)}" if conditions else ""
         query = [" ".join(f'"{word}"*' for word in words)] if words else []
         name = " ".join(words)
         with closing(self._connect()) as connection:
@@ -118,7 +124,7 @@ class Catalogue:
             rows = connection.execute("SELECT id FROM books WHERE popularity IS NOT NULL ORDER BY popularity")
             return [row[0] for row in rows]
 
-    def _save(self, books: List[Tuple[int, str, str, str]], popular: List[int]) -> None:
+    def _save(self, books: List[Tuple[int, str, str, str, bool]], popular: List[int]) -> None:
         """Write a new file and then swap it in, so that a search never sees half a catalogue"""
         os.makedirs(os.path.dirname(os.path.abspath(self.path)), exist_ok=True)
         new = f"{self.path}.{os.getpid()}.new"
@@ -129,18 +135,19 @@ class Catalogue:
             with closing(sqlite3.connect(new)) as connection, connection:
                 connection.execute(
                     "CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT, authors TEXT, "
-                    "short_title TEXT, full_title TEXT, popularity INTEGER)"
+                    "short_title TEXT, full_title TEXT, popularity INTEGER, story INTEGER)"
                 )
                 connection.execute("CREATE INDEX popular ON books (popularity)")
                 connection.execute(
                     "CREATE VIRTUAL TABLE words USING fts5(text, content='', tokenize='unicode61 remove_diacritics 2')"
                 )
-                connection.executemany("INSERT INTO books VALUES (?, ?, ?, ?, ?, ?)", (
-                    (book_id, title, authors, _normal(re.split(r"[;:]\s", title)[0]), _normal(title), ranks.get(book_id))
-                    for book_id, title, authors, _ in books
+                connection.executemany("INSERT INTO books VALUES (?, ?, ?, ?, ?, ?, ?)", (
+                    (book_id, title, authors, _normal(re.split(r"[;:]\s", title)[0]), _normal(title),
+                     ranks.get(book_id), story)
+                    for book_id, title, authors, _, story in books
                 ))
                 connection.executemany("INSERT INTO words (rowid, text) VALUES (?, ?)", (
-                    (book_id, _normal(f"{title} {people}")) for book_id, title, _, people in books
+                    (book_id, _normal(f"{title} {people}")) for book_id, title, _, people, _ in books
                 ))
             os.replace(new, self.path)
         finally:
@@ -151,8 +158,8 @@ class Catalogue:
         return sqlite3.connect(self.path, timeout=30)
 
 
-def _read(data: bytes) -> Iterator[Tuple[int, str, str, str]]:
-    """The books with text: id, title, authors separated by "; ", and everyone who worked on it"""
+def _read(data: bytes) -> Iterator[Tuple[int, str, str, str, bool]]:
+    """The books with text: id, title, authors separated by "; ", everyone who worked on it, and if it is a story"""
     with gzip.open(io.BytesIO(data), "rt", encoding="utf-8", newline="") as file:
         for row in csv.DictReader(file):
             if row["Type"] == "Text":
@@ -160,7 +167,8 @@ def _read(data: bytes) -> Iterator[Tuple[int, str, str, str]]:
                 people = [person for person in row["Authors"].split("; ") if person]
                 authors = [person for person in people if not _ROLE_RE.search(person)] or people[:1]
                 names = [_DATES_RE.sub("", _ROLE_RE.sub("", person)) for person in authors]
-                yield int(row["Text#"]), title or "Unknown", "; ".join(names), row["Authors"]
+                story = any(shelf in row["Bookshelves"] for shelf in STORY_SHELVES)
+                yield int(row["Text#"]), title or "Unknown", "; ".join(names), row["Authors"], story
 
 
 def _book(book_id: int, title: str, authors: str) -> Dict:

@@ -8,9 +8,11 @@ Pick your book back up. Dogear is a web application that allows users to select 
 
 - Browse and search for books from Project Gutenberg
 - Find your place by typing a few words from the page, or by chapter or percentage
-- Get your "Previously on" recap: the last lines you read, the last scene and who was in it, the story so far (short, full or by chapter), and who the main characters are and what they have done so far
-- Keep bookmarks in the browser to continue reading later
-- Modern, responsive UI built with React
+- Get your "Previously on" recap, side by side: the page of the book where you stopped, and next to it "Dogear's notes", which hold everything the AI wrote. They tell you the last scene and who was in it, the story so far (short or full), and who the main characters are
+- See the whole book as a strip of chapters with a ribbon at your place. Click a chapter you have read to look back at it, or drag the ribbon to move your bookmark
+- Click the name of a character to see who they are and which chapters they are in
+- Keep bookmarks in the browser. The home page opens at the page where you stopped last, and lists the other books that are waiting for you
+- Pages in the colours of the book's cover, for phones and larger screens, light and dark
 
 ## Project Structure
 
@@ -96,6 +98,8 @@ The demo is the same website without a backend. Its recaps are files in `fronten
   ```
 - To build the demo, run `npm run build:demo` from the frontend directory. The result is in `frontend/build-demo`.
 
+The same command makes the example that people without a bookmark see on the home page, in the demo and in the app. Its bookmarks are `EXAMPLE_PLACES` in the same file.
+
 Read new recaps before publishing them, because the model can get events wrong.
 
 ## Testing
@@ -110,12 +114,20 @@ poetry install
 poetry run pytest
 ```
 
+### Frontend Tests
+
+```
+cd frontend
+CI=true npm test
+```
+
 ## Technologies Used
 
 - **Frontend**: React, React Router
 - **Backend**: Python, FastAPI, Poetry (as specified in project requirements)
 - **AI**: Ollama (local models)
 - **Data Source**: Project Gutenberg API
+- **Typeface**: Libre Caslon, under the [SIL Open Font License](frontend/src/fonts/OFL.txt)
 - **Testing**: pytest (as specified in project requirements)
 
 ## Troubleshooting

@@ -1,79 +1,45 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import bookApi, { errorMessage } from '../api/bookApi';
-import BookGrid from '../components/BookGrid';
-import Cover from '../components/Cover';
+import FirstVisit from '../components/FirstVisit';
 import SearchBox from '../components/SearchBox';
+import StandingBooks from '../components/StandingBooks';
+import WelcomeBack from '../components/WelcomeBack';
 import { DEMO } from '../lib/demo';
-import { placeLabel, recapPath, timeAgo } from '../lib/format';
 import { getShelf, removeFromShelf } from '../lib/shelf';
+import './home.css';
 
 const HomePage = () => {
   const [shelf, setShelf] = useState(getShelf);
-  const [popular, setPopular] = useState(null);
+  const [stories, setStories] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     document.title = 'Dogear';
     const controller = new AbortController();
-    bookApi.getBooks('', 1, controller.signal)
-      .then(({ results }) => setPopular(results.slice(0, 12)))
+    bookApi.getStories(controller.signal)
+      .then(setStories)
       .catch((err) => {
         if (!controller.signal.aborted) setError(errorMessage(err, 'Popular books could not be loaded.'));
       });
     return () => controller.abort();
   }, []);
 
-  return (
-    <>
-      <section className="hero">
-        <h1>Pick your book back up</h1>
-        <p>
-          Tell us where your bookmark is. We’ll remind you what was happening, who was there and how
-          the story got to that point, without spoiling what comes next.
-        </p>
-        {!DEMO && <SearchBox />}
-      </section>
+  const returning = shelf.length > 0;
+  const others = stories?.filter(({ id }) => !shelf.some((book) => book.id === id));
 
-      {shelf.length > 0 && (
-        <section>
-          <h2>Continue reading</h2>
-          <ul className="shelf">
-            {shelf.map(({ id, title, author, place, savedAt }) => (
-              <li key={id}>
-                <Link to={recapPath(id, place)}>
-                  <Cover bookId={id} title={title} />
-                  <div>
-                    <strong>{title}</strong>
-                    <span>{author}</span>
-                    <span>{placeLabel(place)}</span>
-                    <div className="meter" aria-hidden="true"><i style={{ width: `${place.percent}%` }} /></div>
-                    <span className="hint">Bookmarked {timeAgo(savedAt)}</span>
-                  </div>
-                </Link>
-                <button
-                  type="button"
-                  className="remove"
-                  aria-label={`Remove ${title} from this list`}
-                  onClick={() => setShelf(removeFromShelf(id))}
-                >
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section>
-        <div className="section-head">
-          <h2>{DEMO ? 'Try one of these' : 'Popular books'}</h2>
-          {!DEMO && <Link to="/books">Browse all</Link>}
-        </div>
-        {error ? <p className="notice error">{error}</p> : <BookGrid books={popular} placeholders={DEMO ? 3 : 12} />}
-      </section>
-    </>
+  const suggestions = others?.length !== 0 && (
+    <section className="block">
+      <div className="section-head">
+        <h2>{returning ? 'Reading something else?' : 'Or pick one off the shelf'}</h2>
+        {returning && !DEMO && <SearchBox />}
+      </div>
+      {error ? <p className="notice error">{error}</p> : <StandingBooks books={others} />}
+    </section>
   );
+
+  return returning
+    ? <WelcomeBack shelf={shelf} onRemove={(id) => setShelf(removeFromShelf(id))}>{suggestions}</WelcomeBack>
+    : <FirstVisit>{suggestions}</FirstVisit>;
 };
 
 export default HomePage;

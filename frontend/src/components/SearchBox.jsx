@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const SearchBox = ({ initial = '' }) => {
+const SearchBox = ({ initial = '', label }) => {
   const [term, setTerm] = useState(initial);
   const navigate = useNavigate();
+  const id = useId();
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -11,15 +12,19 @@ const SearchBox = ({ initial = '' }) => {
   };
 
   return (
-    <form className="inline-form" role="search" onSubmit={handleSubmit}>
-      <input
-        type="search"
-        aria-label="Search by title or author"
-        placeholder="Search by title or author"
-        value={term}
-        onChange={(e) => setTerm(e.target.value)}
-      />
-      <button className="button">Search</button>
+    <form className="search" role="search" onSubmit={handleSubmit}>
+      {label && <label htmlFor={id}>{label}</label>}
+      <div className="inline-form">
+        <input
+          id={id}
+          type="search"
+          aria-label={label ? undefined : 'Search by title or author'}
+          placeholder="Title or author"
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+        />
+        <button className="button">Find it</button>
+      </div>
     </form>
   );
 };

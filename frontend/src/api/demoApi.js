@@ -1,4 +1,4 @@
-// Stands in for the server in the online demo. The files are made by backend/demo/export.py.
+// Stands in for the server in the online demo, and for the example in the app. The files are made by backend/demo/export.py.
 const FOLDER = `${process.env.PUBLIC_URL}/demo`;
 
 // Milliseconds before each part of a recap, so that it builds up like a real one, only faster
@@ -30,6 +30,13 @@ const demoApi = {
     });
     return { count: results.length, results };
   },
+
+  getStories: (signal) => load('books.json', signal),
+
+  coverUrl: (bookId) => `${FOLDER}/${bookId}/cover.jpg`,
+
+  /** A book with a few bookmarks to try, each with the scene before it: { id, title, author, chapters, places } */
+  getExample: (signal) => load('example.json', signal),
 
   /** Like the server's, with the places that have a recap: { ..., places } */
   getBook: (bookId, signal) => load(`${bookId}/book.json`, signal),

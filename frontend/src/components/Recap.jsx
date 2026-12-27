@@ -1,16 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import bookApi from '../api/bookApi';
-import { DEMO } from '../lib/demo';
-import { mentionedLabel, placeLabel, shortTitle } from '../lib/format';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { errorMessage } from '../api/bookApi';
+import BookPage from './BookPage';
+import ChapterNotes from './ChapterNotes';
+import FindPlace from './FindPlace';
+import Notes from './Notes';
+import Strip from './Strip';
+import { chapterInText, chapterShort, spotOf, stoppedLabel } from '../lib/chapters';
 import { saveToShelf } from '../lib/shelf';
+import './recap.css';
 
 const EMPTY = { place: null, scene: null, progress: null, chapters: [], paragraphs: [], story: null, characters: [], done: null };
-
-const LENGTHS = [
-  ['short', 'In short'],
-  ['full', 'In full'],
-  ['chapters', 'By chapter'],
-];
 
 const addPart = (recap, { type, ...part }) => {
   if (type === 'chapter') return { ...recap, chapters: [...recap.chapters, part] };
@@ -19,33 +19,59 @@ const addPart = (recap, { type, ...part }) => {
   return { ...recap, [type]: part };
 };
 
-const Loading = ({ label }) => (
-  <div className="lines" role="status" aria-label={label}><i /><i /><i /></div>
-);
+const isSame = (a, b) => a?.chapter === b?.chapter && a?.offset === b?.offset;
 
-const InChapter = ({ characters, number }) => {
-  const names = characters.filter(({ chapters }) => chapters.includes(number)).map(({ name }) => name);
-  return names.length > 0 && <p className="hint">Mentioned: {names.join(', ')}</p>;
+const restLabel = ({ chapter_title: title, finished_chapter: finished, minutes_left: minutes }) => {
+  if (finished) return null;
+  return `The rest of ${chapterInText(title)} is still to come${minutes ? `, about ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} of reading` : ''}.`;
 };
 
-const Recap = ({ book, chapter, offset, onChangePlace }) => {
+/** The bookmarks of the demo, where there is no server to find other ones */
+const DemoPlaces = ({ places, now, pathTo }) => (
+  <p className="find">
+    The demo has these bookmarks:{' '}
+    {places.map((place, index) => (
+      <React.Fragment key={place.chapter}>
+        {index > 0 && ', '}
+        {isSame(place, now) ? <b>{chapterShort(place.chapter_title)}</b> : <Link to={pathTo(place)}>{chapterShort(place.chapter_title)}</Link>}
+      </React.Fragment>
+    ))}. In the full app, you can type a few words from any page.
+  </p>
+);
+
+/**
+ * The recap up to a bookmark: the page of the book where the reader stopped, and next to it what the AI wrote.
+ * The api is the server's, or the demo's when there are only recaps that were made ahead (demo).
+ */
+const Recap = ({ book, chapter, offset, api, demo, keep, pathTo }) => {
+  const navigate = useNavigate();
+  const { state } = useLocation();
   const [recap, setRecap] = useState(EMPTY);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
-  const [length, setLength] = useState('short');
+  const [open, setOpen] = useState(null);
+  const [person, setPerson] = useState(null);
+  const [moveError, setMoveError] = useState(null);
+  const page = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
     const load = async () => {
-      setRecap(EMPTY);
+      // The old place stays until the new one is there, so that the page does not jump.
+      setRecap(({ place }) => ({ ...EMPTY, place }));
       setError(null);
+      setMoveError(null);
+      setOpen(null);
       try {
         let finished = false;
-        for await (const part of bookApi.welcomeBack(book.id, chapter, offset, controller.signal)) {
+        let place = null;
+        for await (const part of api.welcomeBack(book.id, chapter, offset, controller.signal)) {
           if (controller.signal.aborted) return;
           if (part.type === 'error') throw new Error(part.message);
-          if (part.type === 'place') saveToShelf(book, part);
+          if (part.type === 'place') place = part;
           if (part.type === 'done') finished = true;
+          if (keep && part.type === 'place') saveToShelf(book, place);
+          if (keep && part.type === 'scene') saveToShelf(book, place, part.setting);
           setRecap((current) => addPart(current, part));
         }
         if (!finished) throw new Error('The connection was lost.');
@@ -57,117 +83,101 @@ const Recap = ({ book, chapter, offset, onChangePlace }) => {
     };
     load();
     return () => controller.abort();
-  }, [book, chapter, offset, attempt]);
+  }, [api, book, chapter, offset, keep, attempt]);
 
-  const { place, scene, progress, chapters, paragraphs, story, characters, done } = recap;
-  const chapterTitle = (number) => book.chapters[number - 1].title;
-  const showProgress = !story && !error && progress;
+  // The page of the book stays in sight next to the notes. One that is taller than the window shows its end.
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      entry.target.style.setProperty('--tall', `${entry.target.offsetHeight}px`);
+    });
+    observer.observe(page.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const { place, chapters, characters } = recap;
+  const chapterTitle = useCallback((number) => book.chapters[number - 1].title, [book]);
+  const handleOpen = useCallback((number) => setOpen((now) => (now === number ? null : number)), []);
+
+  const moveTo = (next, moved) => {
+    if (isSame(next, { chapter, offset })) return;
+    setRecap({ ...EMPTY, place: next });
+    navigate(pathTo(next), { state: { from: place, moved } });
+  };
+
+  const handleMove = async (target, moved) => {
+    if (demo) {
+      moveTo(target, moved);
+      return;
+    }
+    setMoveError(null);
+    try {
+      const [found] = await api.locate(book.id, target.finished ? { chapter: target.number } : { percent: target.percent });
+      moveTo(found);
+    } catch (err) {
+      setMoveError(errorMessage(err, 'Your bookmark could not be moved. Please try again.'));
+    }
+  };
+
+  let help = place && 'Click a chapter to look back at it, or drag the ribbon to change your place.';
+  if (moveError) {
+    help = <span role="alert">{moveError}</span>;
+  } else if (state?.from) {
+    const { from, moved } = state;
+    help = (
+      <>
+        {moved && 'The demo only has a few bookmarks, so the ribbon went to the nearest one. '}
+        Your bookmark was {stoppedLabel(spotOf(book.chapters, from), from.chapter_title)}.{' '}
+        <button type="button" className="link" onClick={() => navigate(pathTo(from))}>Put it back</button>
+      </>
+    );
+  }
 
   return (
-    <div className="recap">
-      <h2 className="recap-title">Previously on <cite>{shortTitle(book.title)}</cite>…</h2>
-      <div className="bookmark-bar">
-        <span>{place ? placeLabel(place) : 'Opening your bookmark…'}</span>
-        <button type="button" className="link-button" onClick={onChangePlace}>Change bookmark</button>
-        {place && <div className="meter" aria-hidden="true"><i style={{ width: `${place.percent}%` }} /></div>}
+    <>
+      <Strip
+        chapters={book.chapters}
+        place={place}
+        stops={demo ? book.places : undefined}
+        open={open}
+        marked={person?.chapters}
+        failed={Boolean(error)}
+        help={help}
+        onOpen={handleOpen}
+        onMove={handleMove}
+      />
+      <ChapterNotes
+        book={book}
+        open={open}
+        place={place}
+        chapters={chapters}
+        characters={characters}
+        working={!recap.story && !error}
+        onOpen={setOpen}
+      />
+      <div className="spread">
+        <section className="book-side" ref={page} aria-label="The last lines you read, from the book">
+          {place ? (
+            <BookPage
+              title={book.title}
+              chapter={chapterShort(place.chapter_title)}
+              excerpt={place.excerpt}
+              finished={place.finished_chapter}
+              rest={restLabel(place)}
+            />
+          ) : !error && <div className="lines" role="status" aria-label="Opening your bookmark"><i /><i /><i /></div>}
+          {demo ? <DemoPlaces places={book.places} now={place} pathTo={pathTo} /> : <FindPlace book={book} onPick={moveTo} />}
+        </section>
+        <Notes
+          key={`${chapter}-${offset}`}
+          recap={recap}
+          error={error}
+          demo={demo}
+          chapterTitle={chapterTitle}
+          onRetry={() => setAttempt(attempt + 1)}
+          onPerson={setPerson}
+        />
       </div>
-
-      {error && (
-        <div className="notice error" role="alert">
-          <p>{error} Finished parts are saved, so trying again continues from here.</p>
-          <button type="button" className="button" onClick={() => setAttempt(attempt + 1)}>Try again</button>
-        </div>
-      )}
-
-      {place && (
-        <section>
-          <h2>The last lines you read</h2>
-          <blockquote>{place.excerpt}</blockquote>
-        </section>
-      )}
-
-      {place && (scene || !error) && (
-        <section>
-          <h2>What was happening</h2>
-          {scene ? (
-            <>
-              {scene.setting && <p className="setting">{scene.setting}</p>}
-              <p>{scene.happening}</p>
-              {scene.people.length > 0 && (
-                <ul className="people" aria-label="Who is there">
-                  {scene.people.map(({ name, note }) => (
-                    <li key={name}><strong>{name}</strong><span>{note}</span></li>
-                  ))}
-                </ul>
-              )}
-            </>
-          ) : <Loading label="Recalling the last scene" />}
-        </section>
-      )}
-
-      {(progress || story) && (
-        <section>
-          <div className="section-head">
-            <h2>The story so far</h2>
-            <div className="segmented" role="group" aria-label="Length of the recap">
-              {LENGTHS.map(([value, label]) => (
-                <button key={value} type="button" aria-pressed={length === value} onClick={() => setLength(value)}>
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {showProgress && (
-            <div className="progress">
-              <label htmlFor="progress">
-                {progress.done < progress.total
-                  ? `Going over chapter ${progress.done + 1} of ${progress.total}`
-                  : 'Putting it all together'}
-              </label>
-              <progress id="progress" value={progress.done} max={progress.total + 1} />
-              <p className="hint">
-                {DEMO ? 'This takes a few minutes in the full app.' : 'This takes a while the first time, and is quick after that.'}
-                {length !== 'chapters' && ' Finished chapters are already under “By chapter”.'}
-              </p>
-            </div>
-          )}
-
-          {length === 'short' && story && <p className="lead">{story.short}</p>}
-          {length === 'full' && paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-          {length === 'chapters' && (
-            <div className="chapters">
-              {/* The most recent chapter matters most, so it comes first. */}
-              {[...chapters].reverse().map(({ number, title, summary }, index) => (
-                <details key={number} open={index === 0}>
-                  <summary>{title}</summary>
-                  <p>{summary}</p>
-                  <InChapter characters={characters} number={number} />
-                </details>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
-      {story && (characters.length > 0 || (!done && !error)) && (
-        <section>
-          <details className="who">
-            <summary><h2>Who’s who</h2></summary>
-            <ul className="characters">
-              {characters.map(({ name, chapters: seen, about }) => (
-                <li key={name}>
-                  <h3>{name}</h3>
-                  <p className="hint">{mentionedLabel(seen.map(chapterTitle))}</p>
-                  {about && <p>{about}</p>}
-                </li>
-              ))}
-            </ul>
-            {!done && !error && <Loading label="Looking up the characters" />}
-          </details>
-        </section>
-      )}
-    </div>
+    </>
   );
 };
 

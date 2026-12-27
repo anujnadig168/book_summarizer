@@ -10,6 +10,7 @@ MAX_MATCHES = 5
 MIN_PHRASE_WORDS = 3
 EXCERPT_CHARS = 450
 SCENE_CHARS = 6000
+WORDS_PER_MINUTE = 230
 
 _WORD_RE = re.compile(r"[^\W_]+(?:['’][^\W_]+)*")
 
@@ -80,6 +81,7 @@ def describe(book: dict, number: int, offset: int = None) -> dict:
         "offset": offset,
         "finished_chapter": offset == length,
         "percent": round(100 * (sum(lengths[:number - 1]) + offset) / sum(lengths), 1),
+        "minutes_left": _minutes(chapter["text"][offset:]),
         "excerpt": _tail(chapter["text"][:offset], EXCERPT_CHARS),
     }
 
@@ -90,6 +92,12 @@ def scene_before(book: dict, number: int, offset: int) -> str:
     if len(text) < SCENE_CHARS / 3 and number > 1:
         text = book["chapters"][number - 2]["text"] + "\n\n" + text
     return _tail(text, SCENE_CHARS)
+
+
+def _minutes(text: str) -> int:
+    """How long it takes to read a text. Only an empty one takes no time at all."""
+    words = len(text.split())
+    return max(1, round(words / WORDS_PER_MINUTE)) if words else 0
 
 
 def _tail(text: str, size: int) -> str:

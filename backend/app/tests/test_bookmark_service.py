@@ -52,6 +52,13 @@ def test_percent_covers_the_book_and_ends_on_whole_words():
         assert rest == "" or rest[0].isspace()
 
 
+def test_time_left_in_the_chapter():
+    book = {**BOOK, "chapters": [{"title": "I", "text": "word " * 1000}, {"title": "II", "text": "The end."}]}
+    assert describe(book, 1, 5)["minutes_left"] == 4
+    assert describe(book, 1, 4990)["minutes_left"] == 1
+    assert describe(book, 1)["minutes_left"] == 0
+
+
 def test_invalid_places_are_refused():
     for number, offset in [(0, None), (3, None), (1, 0), (1, 10_000)]:
         with pytest.raises(BadPlace):

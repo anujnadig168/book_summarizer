@@ -2,7 +2,7 @@ import React from 'react';
 
 const Footer = () => (
   <footer className="site-footer">
-    <div className="container">
+    <div className="wrap">
       Books from <a href="https://www.gutenberg.org">Project Gutenberg</a>. Recaps are written by AI and can contain mistakes.
     </div>
   </footer>
